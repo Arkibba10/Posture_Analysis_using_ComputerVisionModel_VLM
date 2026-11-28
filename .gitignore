@@ -34,6 +34,10 @@ __pycache__/
 /work/logs/
 /work/vlm/
 /work/rating_round/
+# Wide rating round: keep sheets/keys, not regenerable media or Qwen caches
+/work/rating_round_wide/media/
+/work/rating_round_wide/model_inputs/
+/work/rating_round_wide/cache/
 /work/form_model_sweep/
 # Superseded seven-exercise run; kept locally, not part of the nine-exercise repo
 /work/form_model/

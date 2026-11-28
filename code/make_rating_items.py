@@ -145,8 +145,11 @@ def rebuild_groups(ex: str, args, good_all: pd.DataFrame,
 
     good = good_all[good_all["exercise"] == ex].copy()
     bad = bad_all[bad_all["exercise"] == ex].copy()
-    good, _ = apply_gates(good, args.min_conf, args.min_frontality, args.max_frontality)
-    bad, _ = apply_gates(bad, args.min_conf, args.min_frontality, args.max_frontality)
+    allow_missing = getattr(args, "allow_missing_frontality", False)
+    good, _ = apply_gates(good, args.min_conf, args.min_frontality,
+                          args.max_frontality, allow_missing)
+    bad, _ = apply_gates(bad, args.min_conf, args.min_frontality,
+                         args.max_frontality, allow_missing)
     if good.empty:
         print(f"[skip] {ex}: no correct-form reps after gating.")
         return None
@@ -193,6 +196,10 @@ def rebuild_groups(ex: str, args, good_all: pd.DataFrame,
 def check_against_saved(ex: str, test: pd.DataFrame, args) -> None:
     """The rebuilt model must reproduce the validated scores exactly."""
     saved_p = args.form_model_dir / ex / "rep_scores.csv"
+    if not saved_p.exists():
+        nested = args.form_model_dir / ex / ex / "rep_scores.csv"
+        if nested.exists():
+            saved_p = nested
     if not saved_p.exists():
         print(f"  [warn] {saved_p} not found; cannot confirm the rebuild matches "
               "the reported Level 2 results.")
@@ -642,7 +649,18 @@ def main() -> None:
     ap.add_argument("--min-conf", type=float, default=0.55)
     ap.add_argument("--min-frontality", type=float, default=0.30)
     ap.add_argument("--max-frontality", type=float, default=1.40)
+    ap.add_argument("--allow-missing-frontality", action="store_true",
+                    help="treat unrecorded frontality as pass, not as a bad viewpoint")
+    ap.add_argument("--feature-set", choices=("full", "no_trunk"), default="full",
+                    help="no_trunk removes trunk/shoulder columns for incomplete Stage 2 pools")
     args = ap.parse_args()
+
+    global FEATURES
+    if args.feature_set == "no_trunk":
+        FEATURES = [f for f in FEATURES if f not in (
+            "trunk_lean_mean_deg", "trunk_lean_max_deg",
+            "trunk_lean_range_deg", "shoulder_swing_range_deg")]
+        tfo.FEATURES = list(FEATURES)
 
     if not args.plan_only:
         import importlib.util

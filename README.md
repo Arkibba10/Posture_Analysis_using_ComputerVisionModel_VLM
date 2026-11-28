@@ -19,7 +19,7 @@ exercise is part of the form-anomaly study.
    Qwen2-VL, and the reply is checked by a rule-based validator with a
    deterministic fallback.
 5. **Blind rating protocol** — a stratified sample of flagged/missed/passed
-   repetitions is packaged for two independent raters.
+   repetitions is packaged for two independent raters (`work/rating_round_wide/`).
 
 The contribution is the integration, downstream model selection on
 project-specific data, good-only fitting, and bounded evaluation that
@@ -80,6 +80,22 @@ trunk-lean faults were caught via flexion, extension, tempo or velocity; none
 of the insufficient-lean reps had a correct-direction trunk feature among the
 top three contributors. See `work/form_model_attribution/lat_pulldown/attribution.md`
 and `work/feature_probe/FINDINGS.md`.
+
+`Push up 4.mp4` is indexed under both pull up and push up in the Stage 1
+markers, while `validation_manifest.csv` labels it only as a push-up fault.
+That duplicated source affects the already-small pull-up/push-up evaluation
+counts, so those two exercises are excluded from percentage claims until the
+clip is relabelled and reprocessed.
+
+## Blind rating package
+
+`work/rating_round_wide/` rates the **wide secondary model**, because its
+source videos are all available locally. The rebuilt scores match the saved
+wide `rep_scores.csv` exactly. All 37 planned items were generated with Qwen:
+31 accepted replies and 6 deterministic fallbacks where the validator rejected
+contradictory model text. The sample covers 16 TP, 4 FN, 14 TN and 3 FP across
+lat pulldown and curl. Two independent rater sheets are ready; no rater scores
+have been analysed yet. See `work/rating_round_wide/FINDINGS.md`.
 
 ## Validated run settings
 
