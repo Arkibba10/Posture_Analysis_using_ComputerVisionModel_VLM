@@ -35,6 +35,8 @@ __pycache__/
 /work/vlm/
 /work/rating_round/
 /work/form_model_sweep/
+# Superseded seven-exercise run; kept locally, not part of the nine-exercise repo
+/work/form_model/
 
 # Keep only the successful GPU Qwen demonstration as text evidence
 /work/live_sessions/*
