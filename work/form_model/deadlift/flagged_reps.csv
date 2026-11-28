@@ -1,0 +1,3 @@
+video_id,rep_index,fault_type_code,fault_group,score,top_feature_pretty,top_contributors
+unknown__deadlift__deadlift_1,3,,unlabeled,65.85065481769465,peak joint speed,"peak joint speed high (737.5, 94%); peak trunk lean high (72.6, 4%); average trunk lean low (22.0, 4%)"
+unknown__deadlift__deadlift_32,3,not_measurable,control,65.85065481769465,peak joint speed,"peak joint speed high (737.5, 94%); peak trunk lean high (72.6, 4%); average trunk lean low (22.0, 4%)"

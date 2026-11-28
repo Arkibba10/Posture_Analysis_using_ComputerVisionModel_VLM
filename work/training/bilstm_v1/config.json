@@ -1,0 +1,19 @@
+{
+  "run_name": "bilstm_v1",
+  "epochs": 40,
+  "batch_size": 64,
+  "lr": 0.001,
+  "window": 64,
+  "stride": 16,
+  "hidden": 128,
+  "layers": 2,
+  "dropout": 0.3,
+  "seed": 42,
+  "min_videos_per_class": 8,
+  "min_frames": 32,
+  "val_frac": 0.15,
+  "test_frac": 0.15,
+  "prep_only": false,
+  "rebuild_cache": false,
+  "evaluate_only": false
+}

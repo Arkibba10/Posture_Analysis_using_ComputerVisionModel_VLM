@@ -1,0 +1,8 @@
+video_id,rep_index,fault_type_code,fault_group,score,top_feature_pretty,top_contributors
+unknown__pull_up__pull_up_2,3,not_measurable,control,23.138429000461127,depth of flexion,"depth of flexion high (108.3, 42%); range of motion low (53.8, 21%); shoulder swing high (137.0, 20%)"
+unknown__pull_up__pull_up_2,4,not_measurable,control,41.091866337226925,depth of flexion,"depth of flexion high (143.6, 33%); repetition duration high (5.1, 32%); range of motion low (25.7, 16%)"
+unknown__pull_up__pull_up_2,5,not_measurable,control,150.84383720296202,trunk movement during the rep,"trunk movement during the rep high (45.9, 92%); peak trunk lean high (49.3, 15%); range of motion low (59.8, 2%)"
+unknown__pull_up__pull_up_2,6,not_measurable,control,140.49840012463977,trunk movement during the rep,"trunk movement during the rep high (42.9, 86%); up/down tempo balance high (7.4, 15%); peak trunk lean high (47.0, 4%)"
+unknown__pull_up__pull_up_3,1,not_measurable,control,94.02037928412634,peak trunk lean,"peak trunk lean high (44.3, 58%); trunk movement during the rep high (31.3, 32%); average trunk lean low (7.0, 5%)"
+unknown__pull_up__pull_up_3,7,not_measurable,control,39.460520015057284,depth of flexion,"depth of flexion high (144.5, 56%); range of motion low (28.4, 24%); shoulder swing high (142.4, 17%)"
+unknown__pull_up__push_up_4,1,partial_rom,fault,321.49331240083075,peak trunk lean,"peak trunk lean high (122.6, 64%); average trunk lean high (100.2, 47%); repetition duration high (4.3, 4%)"

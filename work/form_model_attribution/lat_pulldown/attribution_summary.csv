@@ -1,0 +1,3 @@
+direction,n_reps,n_flagged,n_correct_direction,detection,attribution_given_flag,attribution_of_all_faults
+insufficient,11,10,0,0.9091,0.0,0.0
+all,11,10,2,0.9091,0.2,0.1818

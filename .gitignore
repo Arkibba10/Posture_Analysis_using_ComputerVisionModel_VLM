@@ -1,0 +1,50 @@
+# Raw recordings and extracted study data (large / contains people)
+/data/
+/bad_run/
+/good_run/
+/good_only_output_copy/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+# Pretrained model weights (download separately; do not commit binaries)
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.bin
+*.gguf
+
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated intermediates and probe outputs that are not report artifacts
+/work/keypoints/
+/work/metrics/
+/work/frames/
+/work/bands/
+/work/diagnostics/
+/work/logs/
+/work/vlm/
+/work/rating_round/
+/work/form_model_sweep/
+
+# Keep only the successful GPU Qwen demonstration as text evidence
+/work/live_sessions/*
+!/work/live_sessions/20261128_035231_barbell_biceps_curl/
+/work/live_sessions/*/vlm_frames/
+
+# Large extracted feature arrays are reproducible, not report artifacts
+*.npz
+
+# Archives and local secrets
+*.zip
+*.env
+.env

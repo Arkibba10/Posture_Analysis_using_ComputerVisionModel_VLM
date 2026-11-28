@@ -1,0 +1,468 @@
+{
+  "barbell_biceps_curl": {
+    "id": "0031",
+    "name": "barbell curl",
+    "bodyPart": "upper arms",
+    "equipment": "barbell",
+    "target": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "description": "The standard standing barbell curl. A simple and effective way to build the biceps.",
+    "instructions": [
+      "Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing forward.",
+      "Keep your elbows close to your torso and exhale as you curl the weights while contracting your biceps.",
+      "Continue to raise the bar until your biceps are fully contracted and the bar is at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Inhale as you slowly begin to lower the bar back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "bench_press": {
+    "id": "0025",
+    "name": "barbell bench press",
+    "bodyPart": "chest",
+    "equipment": "barbell",
+    "target": "pectorals",
+    "secondaryMuscles": [
+      "triceps",
+      "front delts"
+    ],
+    "description": "The classic flat bench press. Lower the bar to your chest and press it up to build the chest, shoulders and triceps.",
+    "instructions": [
+      "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+      "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+      "Lift the barbell off the rack and hold it directly above your chest with your arms fully extended.",
+      "Lower the barbell slowly towards your chest, keeping your elbows tucked in.",
+      "Pause for a moment when the barbell touches your chest.",
+      "Push the barbell back up to the starting position by extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "chest_fly_machine": {
+    "id": "1030",
+    "name": "lever pec deck fly",
+    "bodyPart": "chest",
+    "equipment": "leverage machine",
+    "target": "pectorals",
+    "secondaryMuscles": [
+      "front delts",
+      "rear delts",
+      "chest"
+    ],
+    "description": "A machine fly where the arms sweep together in front, isolating the chest.",
+    "instructions": [
+      "Sit on the pec deck with your back flat and the arms at chest level.",
+      "Place your forearms or hands on the pads with elbows slightly bent.",
+      "Bring the arms together in front of your chest.",
+      "Squeeze for a moment, then open slowly until you feel a chest stretch.",
+      "Keep your shoulders down and back."
+    ],
+    "textSource": "opengym"
+  },
+  "deadlift": {
+    "id": "0032",
+    "name": "barbell deadlift",
+    "bodyPart": "upper legs",
+    "equipment": "barbell",
+    "target": "glutes",
+    "secondaryMuscles": [
+      "hamstrings",
+      "lower back"
+    ],
+    "description": "Lift the bar from the floor by driving the hips and legs until you stand tall. Trains the glutes, hamstrings and back.",
+    "instructions": [
+      "Stand with your feet shoulder-width apart and the barbell on the ground in front of you.",
+      "Bend your knees and hinge at the hips to lower your torso and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Keep your back straight and chest lifted as you drive through your heels to lift the barbell off the ground, extending your hips and knees.",
+      "As you stand up straight, squeeze your glutes and keep your core engaged.",
+      "Lower the barbell back down to the ground by bending at the hips and knees, keeping your back straight.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "decline_bench_press": {
+    "id": "0033",
+    "name": "barbell decline bench press",
+    "bodyPart": "chest",
+    "equipment": "barbell",
+    "target": "pectorals",
+    "secondaryMuscles": [
+      "triceps",
+      "front delts"
+    ],
+    "description": "A bench press performed on a decline bench, which emphasises the lower chest.",
+    "instructions": [
+      "Lie on a decline bench with your feet secured and your head lower than your hips.",
+      "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+      "Unrack the barbell and lower it slowly towards your chest, keeping your elbows tucked in.",
+      "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "hammer_curl": {
+    "id": "0313",
+    "name": "dumbbell hammer curl",
+    "bodyPart": "upper arms",
+    "equipment": "dumbbell",
+    "target": "biceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "description": "The standard hammer curl with the palms facing in. It trains the brachialis, biceps and forearms.",
+    "instructions": [
+      "Stand up straight with a dumbbell in each hand, palms facing your torso.",
+      "Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward.",
+      "This will be your starting position.",
+      "Now, keeping the upper arms stationary, exhale and curl the weights while contracting your biceps.",
+      "Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Then, inhale and slowly begin to lower the dumbbells back to the starting position.",
+      "Repeat for the recommended amount of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "hip_thrust": {
+    "id": "1060",
+    "name": "barbell hip thrust",
+    "bodyPart": "upper legs",
+    "equipment": "barbell",
+    "target": "glutes",
+    "secondaryMuscles": [
+      "hamstrings",
+      "quadriceps",
+      "core"
+    ],
+    "description": "A bench-supported bridge with a barbell across your hips. It is a go-to move for building strong glutes.",
+    "instructions": [
+      "Sit on the floor with your upper back against a bench and a padded barbell over your hips.",
+      "Plant your feet hip-width apart and drive through your heels.",
+      "Lift your hips until your torso is level with the floor.",
+      "Squeeze your glutes at the top and keep your chin tucked.",
+      "Lower your hips under control.",
+      "Repeat without arching your lower back."
+    ],
+    "textSource": "opengym"
+  },
+  "incline_bench_press": {
+    "id": "0047",
+    "name": "barbell incline bench press",
+    "bodyPart": "chest",
+    "equipment": "barbell",
+    "target": "pectorals",
+    "secondaryMuscles": [
+      "front delts",
+      "triceps"
+    ],
+    "description": "A barbell press on an incline bench, favouring the upper chest and front delts.",
+    "instructions": [
+      "Set up an incline bench at a 45-degree angle.",
+      "Lie down on the bench with your feet flat on the ground.",
+      "Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+      "Unrack the barbell and lower it slowly towards your chest, keeping your elbows at a 45-degree angle.",
+      "Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "lat_pulldown": {
+    "id": "0198",
+    "name": "cable pulldown",
+    "bodyPart": "back",
+    "equipment": "cable",
+    "target": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms"
+    ],
+    "description": "A classic seated cable pulldown with a wide bar. You pull to the chest to train the lats and the muscles around the shoulder blades.",
+    "instructions": [
+      "Adjust the cable pulldown machine so that the seat is at a comfortable height and the knee pad is secured.",
+      "Sit on the seat with your back straight and your feet flat on the ground.",
+      "Grasp the cable bar with an overhand grip, slightly wider than shoulder-width apart.",
+      "Lean back slightly and engage your core.",
+      "Pull the cable bar down towards your chest, squeezing your shoulder blades together.",
+      "Pause for a moment at the bottom of the movement, then slowly release the bar back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "lateral_raise": {
+    "id": "0334",
+    "name": "dumbbell lateral raise",
+    "bodyPart": "shoulders",
+    "equipment": "dumbbell",
+    "target": "side delts",
+    "secondaryMuscles": [
+      "traps"
+    ],
+    "description": "The standard standing dumbbell lateral raise. Lifting the arms out to the sides builds the side delts.",
+    "instructions": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
+      "Keep your back straight and engage your core.",
+      "Raise your arms out to the sides until they are parallel to the floor, keeping a slight bend in your elbows.",
+      "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "leg_extension": {
+    "id": "0585",
+    "name": "lever leg extension",
+    "bodyPart": "upper legs",
+    "equipment": "leverage machine",
+    "target": "quads",
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "description": "Seated on a machine, you straighten your legs against a pad. A simple quad builder.",
+    "instructions": [
+      "Adjust the seat height and backrest of the machine to fit your body.",
+      "Sit on the machine with your back against the backrest and your feet on the footpad.",
+      "Grasp the handles or sidebars for stability.",
+      "Extend your legs forward by straightening your knees, lifting the weight.",
+      "Pause for a moment at the top, then slowly lower the weight back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "leg_raises": {
+    "id": "1163",
+    "name": "lying leg raise",
+    "bodyPart": "waist",
+    "equipment": "body weight",
+    "target": "abs",
+    "secondaryMuscles": [
+      "lower abs",
+      "hip flexors"
+    ],
+    "description": "A floor exercise that raises straight legs to hit the lower abs.",
+    "instructions": [
+      "Lie on your back with legs straight and hands under your hips.",
+      "Press your lower back gently into the floor.",
+      "Lift your legs together until they point at the ceiling.",
+      "Lower them slowly, stopping just above the floor.",
+      "Keep your back from arching throughout."
+    ],
+    "textSource": "opengym"
+  },
+  "plank": {
+    "id": "0463",
+    "name": "front plank",
+    "bodyPart": "waist",
+    "equipment": "body weight",
+    "target": "abs",
+    "secondaryMuscles": [
+      "core",
+      "front delts",
+      "glutes"
+    ],
+    "description": "The classic forearm plank. Holding a straight line from head to heels builds core endurance and stability.",
+    "instructions": [
+      "Lie face down and prop yourself on your forearms, elbows under your shoulders.",
+      "Lift your hips and knees off the floor, resting on your toes.",
+      "Keep your body in a straight line from head to heels.",
+      "Squeeze your abs and glutes.",
+      "Hold for 20-60 seconds while breathing steadily.",
+      "Don't let your hips sag or pike up."
+    ],
+    "textSource": "opengym"
+  },
+  "pull_up": {
+    "id": "0652",
+    "name": "pull-up",
+    "bodyPart": "back",
+    "equipment": "body weight",
+    "target": "lats",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms"
+    ],
+    "description": "You hang from a bar with an overhand grip and pull your chin above it. A classic builder for the lats and upper back.",
+    "instructions": [
+      "Hang from a pull-up bar with your palms facing away from you and your arms fully extended.",
+      "Engage your core and squeeze your shoulder blades together.",
+      "Pull your body up towards the bar by bending your elbows and bringing your chest towards the bar.",
+      "Pause at the top of the movement, then slowly lower your body back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "push_up": {
+    "id": "0662",
+    "name": "push-up",
+    "bodyPart": "chest",
+    "equipment": "body weight",
+    "target": "pectorals",
+    "secondaryMuscles": [
+      "triceps",
+      "front delts",
+      "core"
+    ],
+    "description": "The classic push-up from a high plank. Works the chest, shoulders, triceps and core in one move.",
+    "instructions": [
+      "Start in a high plank position with your hands slightly wider than shoulder-width apart and your feet together.",
+      "Engage your core and lower your body towards the ground by bending your elbows, keeping your body in a straight line.",
+      "Pause for a moment when your chest is just above the ground, then push yourself back up to the starting position by straightening your arms.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "romanian_deadlift": {
+    "id": "0085",
+    "name": "barbell romanian deadlift",
+    "bodyPart": "upper legs",
+    "equipment": "barbell",
+    "target": "hamstrings",
+    "secondaryMuscles": [
+      "glutes",
+      "lower back"
+    ],
+    "description": "Hinge at the hips with the bar close to your legs to feel a hamstring stretch, then stand tall. Trains the hamstrings and glutes.",
+    "instructions": [
+      "Stand with your feet shoulder-width apart and your toes pointing forward.",
+      "Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Bend at the hips, keeping your back straight and your knees slightly bent.",
+      "Lower the barbell towards the ground, keeping it close to your body.",
+      "Feel the stretch in your hamstrings as you lower the barbell.",
+      "Once you feel a stretch in your hamstrings, push your hips forward and stand up straight.",
+      "Squeeze your glutes at the top of the movement.",
+      "Lower the barbell back down to the starting position and repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "russian_twist": {
+    "id": "0687",
+    "name": "russian twist",
+    "bodyPart": "waist",
+    "equipment": "body weight",
+    "target": "obliques",
+    "secondaryMuscles": [
+      "abdominals"
+    ],
+    "description": "Seated and leaning back, you rotate your torso from side to side. Works the obliques and abs.",
+    "instructions": [
+      "Sit on the ground with your knees bent and feet flat on the floor.",
+      "Lean back slightly while keeping your back straight and your core engaged.",
+      "Hold your hands together in front of your chest or hold a weight if desired.",
+      "Lift your feet off the ground, balancing on your sit bones.",
+      "Twist your torso to the right, bringing your hands or weight towards the right side of your body.",
+      "Pause for a moment, then twist your torso to the left, bringing your hands or weight towards the left side of your body.",
+      "Continue alternating sides for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "shoulder_press": {
+    "id": "1162",
+    "name": "barbell standing military press",
+    "bodyPart": "shoulders",
+    "equipment": "barbell",
+    "target": "front delts",
+    "secondaryMuscles": [
+      "triceps",
+      "upper chest",
+      "core",
+      "side delts"
+    ],
+    "description": "A strict standing overhead press with a barbell. It builds shoulder and triceps strength.",
+    "instructions": [
+      "Unrack the bar at shoulder height, hands just outside your shoulders.",
+      "Stand tall with feet hip-width apart and squeeze your glutes.",
+      "Press the bar straight up, moving your head slightly back then through.",
+      "Lock out overhead with the bar over your mid-foot.",
+      "Lower the bar back to your collarbone with control."
+    ],
+    "textSource": "opengym"
+  },
+  "squat": {
+    "id": "0043",
+    "name": "barbell full squat",
+    "bodyPart": "upper legs",
+    "equipment": "barbell",
+    "target": "quads",
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings",
+      "calves",
+      "core"
+    ],
+    "description": "A deep back squat with the bar across the upper back. Builds the quads, glutes and overall leg strength.",
+    "instructions": [
+      "Stand with your feet shoulder-width apart, toes slightly turned out.",
+      "Hold the barbell across your upper back, resting it on your traps or rear delts.",
+      "Engage your core and keep your chest up as you begin to lower your body down.",
+      "Bend at the knees and hips, pushing your hips back and down as if sitting into a chair.",
+      "Lower yourself until your thighs are parallel to the ground or slightly below.",
+      "Keep your knees in line with your toes and your weight in your heels.",
+      "Drive through your heels to stand back up, extending your hips and knees.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "t_bar_row": {
+    "id": "0606",
+    "name": "lever t bar row",
+    "bodyPart": "back",
+    "equipment": "leverage machine",
+    "target": "upper back",
+    "secondaryMuscles": [
+      "biceps",
+      "forearms"
+    ],
+    "description": "Chest on the pad, you row a T-bar style handle toward your torso. Works the lats, mid back and rear delts.",
+    "instructions": [
+      "Adjust the seat height and footplate position to ensure proper alignment.",
+      "Sit on the machine with your chest against the pad and your feet flat on the footplate.",
+      "Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+      "Keep your back straight and engage your core.",
+      "Pull the handles towards your torso, squeezing your shoulder blades together.",
+      "Pause for a moment at the peak contraction, then slowly release the handles back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "tricep_pushdown": {
+    "id": "0201",
+    "name": "cable pushdown",
+    "bodyPart": "upper arms",
+    "equipment": "cable",
+    "target": "triceps",
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "description": "The classic triceps pushdown on a high pulley with a straight bar. Elbows stay at your sides while the forearms drive down.",
+    "instructions": [
+      "Attach a straight bar to a high pulley cable machine.",
+      "Stand facing the machine with your feet shoulder-width apart and a slight bend in your knees.",
+      "Grasp the bar with an overhand grip, hands shoulder-width apart.",
+      "Keep your elbows close to your sides and your upper arms stationary.",
+      "Exhale and push the bar down until your elbows are fully extended.",
+      "Pause for a moment, then inhale and slowly return the bar to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  },
+  "tricep_dips": {
+    "id": "0814",
+    "name": "triceps dip",
+    "bodyPart": "upper arms",
+    "equipment": "body weight",
+    "target": "triceps",
+    "secondaryMuscles": [
+      "chest",
+      "front delts"
+    ],
+    "description": "A triceps dip using the edge of a bench or chair, lowering the body and pressing back up. It builds the triceps.",
+    "instructions": [
+      "Sit on the edge of a bench or chair with your hands gripping the edge, fingers pointing forward.",
+      "Slide your butt off the bench, supporting your weight with your hands.",
+      "Bend your elbows and lower your body towards the ground, keeping your back close to the bench.",
+      "Pause for a moment at the bottom, then push yourself back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "textSource": "exercisedb"
+  }
+}

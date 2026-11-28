@@ -1,0 +1,5 @@
+rep_no,t_end_s,abs_start,abs_peak,abs_end,side,gate,score,threshold,flagged,reasons,trigger,rom_deg,peak_flexion_deg,peak_extension_deg,trunk_lean_mean_deg,trunk_lean_max_deg,trunk_lean_range_deg,shoulder_swing_range_deg,duration_s,tempo_ratio,peak_velocity_dps,mean_kp_conf,frontality
+1,2.6,28,60,78,right,,38.688,25.913,True,peak_extension_deg low (41%); rom_deg low (31%),vlm,63.05,78.63,141.67,2.39,5.37,4.66,9.91,1.667,1.778,125.83,0.8759,0.3608
+2,3.8,78,95,114,right,,85.984,25.913,True,peak_extension_deg low (65%); rom_deg low (24%),vlm,42.88,73.83,116.72,1.54,2.77,1.97,3.61,1.2,0.895,106.27,0.8828,0.3315
+3,4.9,114,130,147,right,,57.555,25.913,True,peak_extension_deg low (58%); rom_deg low (27%),vlm,51.43,75.39,126.82,4.49,7.55,7.05,6.61,1.1,0.941,130.25,0.9096,0.408
+4,6.1,147,168,183,right,,54.212,25.913,True,peak_extension_deg low (55%); rom_deg low (35%),vlm,41.09,87.71,128.8,5.33,7.21,3.78,7.31,1.2,1.4,155.19,0.8666,0.4801
