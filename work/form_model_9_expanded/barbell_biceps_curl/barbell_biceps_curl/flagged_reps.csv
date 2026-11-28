@@ -1,0 +1,12 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__barbell_biceps_curl__barbell_biceps_curl_3,1,trunk_lean,unknown,fault,79.76356427644413,peak trunk lean,"peak trunk lean high (22.0, 47%); shoulder swing high (60.9, 44%); trunk movement during the rep high (17.9, 36%)"
+unknown__barbell_biceps_curl__barbell_biceps_curl_5,1,partial_rom,,fault,48.09741986575402,range of motion,"range of motion low (63.0, 33%); extension at the top low (141.7, 31%); depth of flexion high (78.6, 14%)"
+unknown__barbell_biceps_curl__barbell_biceps_curl_5,2,partial_rom,,fault,91.87746950785524,extension at the top,"extension at the top low (116.7, 55%); range of motion low (42.9, 28%); depth of flexion high (73.8, 5%)"
+unknown__barbell_biceps_curl__barbell_biceps_curl_5,3,partial_rom,,fault,69.02430053324875,extension at the top,"extension at the top low (126.8, 49%); range of motion low (51.4, 28%); trunk movement during the rep high (7.1, 18%)"
+unknown__barbell_biceps_curl__barbell_biceps_curl_5,4,partial_rom,,fault,24.180618632545993,range of motion,"range of motion low (64.9, 51%); depth of flexion high (86.4, 40%); extension at the top low (151.3, 15%)"
+unknown__barbell_biceps_curl__barbell_biceps_curl_6,1,partial_rom,,fault,70.62887392212306,extension at the top,"extension at the top low (114.2, 65%); range of motion low (45.0, 26%); shoulder swing high (25.5, 6%)"
+unknown__barbell_biceps_curl__barbell_biceps_curl_6,2,partial_rom,,fault,86.91658451580342,extension at the top,"extension at the top low (103.6, 78%); range of motion low (39.9, 24%); repetition duration low (1.0, 3%)"
+unknown__barbell_biceps_curl__barbellcurl,1,shoulder_swing,,fault,35.4383367581033,shoulder swing,"shoulder swing high (33.5, 38%); peak trunk lean high (8.3, 15%); peak joint speed high (587.6, 12%)"
+unknown__barbell_biceps_curl__barbells_bicep_curl_4,1,body_wobble,,fault,81.46500530420391,shoulder swing,"shoulder swing high (64.4, 93%); repetition duration low (1.3, 5%); extension at the top low (156.4, 3%)"
+unknown__barbell_biceps_curl__barbells_bicep_curl_4,2,body_wobble,,fault,48.661574330339,shoulder swing,"shoulder swing high (53.2, 91%); extension at the top low (156.1, 7%); repetition duration low (1.6, 6%)"
+unknown__barbell_biceps_curl__barbells_bicep_curl_4,3,body_wobble,,fault,37.94245137127071,shoulder swing,"shoulder swing high (47.6, 87%); repetition duration low (1.4, 9%); extension at the top low (157.2, 7%)"

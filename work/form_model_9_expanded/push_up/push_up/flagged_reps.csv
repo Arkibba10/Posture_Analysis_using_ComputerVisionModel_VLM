@@ -1,0 +1,5 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__push_up__push_up,1,trunk_lean,unknown,fault,192.83742165508892,peak joint speed,"peak joint speed high (1106.4, 79%); shoulder swing high (41.5, 11%); average trunk lean high (103.0, 5%)"
+unknown__push_up__push_up,2,trunk_lean,unknown,fault,198.4606964960459,peak joint speed,"peak joint speed high (973.0, 66%); shoulder swing high (58.5, 21%); repetition duration high (2.4, 6%)"
+unknown__push_up__push_up_4,1,partial_rom,,fault,356.0939498600814,trunk movement during the rep,"trunk movement during the rep high (116.8, 55%); shoulder swing high (106.1, 30%); depth of flexion high (147.2, 17%)"
+unknown__push_up__push_up_4,2,partial_rom,,fault,399.8121043591863,trunk movement during the rep,"trunk movement during the rep high (125.5, 51%); shoulder swing high (107.0, 24%); depth of flexion high (155.4, 18%)"

@@ -1,0 +1,4 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__squat__squat_2,1,partial_rom,,fault,28.963745646218406,extension at the top,"extension at the top low (139.5, 89%); repetition duration low (1.0, 4%); average trunk lean high (32.1, 4%)"
+unknown__squat__squat_2,2,partial_rom,,fault,29.186695729366235,extension at the top,"extension at the top low (139.5, 100%); repetition duration low (1.4, 3%); range of motion low (65.4, 1%)"
+unknown__squat__squats_1,2,partial_rom,,fault,20.105788229912566,shoulder swing,"shoulder swing high (65.4, 85%); trunk movement during the rep high (22.4, 6%); peak joint speed low (114.9, 5%)"

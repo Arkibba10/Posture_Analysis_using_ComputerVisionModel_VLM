@@ -1,0 +1,2 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__hammer_curl__hammercurl,1,shoulder_swing,,fault,21.79207814762231,shoulder swing,"shoulder swing high (46.0, 78%); trunk movement during the rep high (7.4, 6%); peak joint speed high (507.9, 6%)"

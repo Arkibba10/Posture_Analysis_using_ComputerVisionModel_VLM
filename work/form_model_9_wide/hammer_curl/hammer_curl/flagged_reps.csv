@@ -1,0 +1,8 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__hammer_curl__hammer_curl,1,not_measurable,,control,210.6520872763082,shoulder swing,"shoulder swing high (107.7, 88%); up/down tempo balance high (3.6, 7%); repetition duration low (1.5, 2%)"
+unknown__hammer_curl__hammer_curl,2,not_measurable,,control,257.5112732871273,shoulder swing,"shoulder swing high (113.8, 84%); extension at the top low (130.6, 11%); average trunk lean high (10.4, 3%)"
+unknown__hammer_curl__hammer_curl,3,not_measurable,,control,277.34897590974373,shoulder swing,"shoulder swing high (107.9, 72%); extension at the top low (113.6, 19%); up/down tempo balance high (4.0, 6%)"
+unknown__hammer_curl__hammer_curl2,3,shoulder_swing,,fault,263.3643642987536,trunk movement during the rep,"trunk movement during the rep high (63.0, 52%); shoulder swing high (79.6, 24%); average trunk lean high (26.9, 22%)"
+unknown__hammer_curl__hammer_curl2,4,shoulder_swing,,fault,493.2877619024774,shoulder swing,"shoulder swing high (130.6, 46%); average trunk lean high (37.6, 33%); trunk movement during the rep high (67.7, 27%)"
+unknown__hammer_curl__hammer_curl_3,2,,,unlabeled,24.08380472558416,shoulder swing,"shoulder swing high (39.6, 54%); trunk movement during the rep high (18.9, 37%); repetition duration low (1.8, 7%)"
+unknown__hammer_curl__hammercurl,1,shoulder_swing,,fault,25.190130831047338,shoulder swing,"shoulder swing high (46.0, 84%); repetition duration high (4.5, 7%); peak joint speed high (507.9, 5%)"

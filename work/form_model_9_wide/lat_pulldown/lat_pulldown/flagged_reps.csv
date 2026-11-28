@@ -1,0 +1,13 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__lat_pulldown__lat_pulldown_1,1,trunk_lean,excess,fault,86.0656993268703,trunk movement during the rep,"trunk movement during the rep high (46.9, 56%); peak trunk lean high (59.5, 20%); repetition duration low (0.8, 15%)"
+unknown__lat_pulldown__lat_pulldown_1,2,trunk_lean,excess,fault,58.342344731061935,trunk movement during the rep,"trunk movement during the rep high (42.4, 65%); peak trunk lean high (60.3, 21%); repetition duration low (2.1, 7%)"
+unknown__lat_pulldown__lat_pulldown_1,3,trunk_lean,excess,fault,40.8770016902592,trunk movement during the rep,"trunk movement during the rep high (30.1, 31%); average trunk lean high (44.2, 22%); repetition duration low (1.3, 20%)"
+unknown__lat_pulldown__lat_pulldown_4,1,not_measurable,,control,17.286380882062335,repetition duration,"repetition duration low (1.3, 37%); depth of flexion high (109.4, 26%); range of motion low (46.0, 25%)"
+unknown__lat_pulldown__lat_pulldown_4,2,not_measurable,,control,17.18980010116506,repetition duration,"repetition duration low (1.6, 31%); shoulder swing low (73.0, 25%); range of motion low (47.4, 22%)"
+unknown__lat_pulldown__lat_pulldown_4,3,not_measurable,,control,28.09968809541601,shoulder swing,"shoulder swing low (56.8, 30%); repetition duration low (1.7, 21%); depth of flexion high (118.5, 21%)"
+unknown__lat_pulldown__lat_pulldown_5,1,trunk_lean,insufficient,fault,25.469005917937796,extension at the top,"extension at the top low (147.3, 40%); depth of flexion low (17.1, 19%); peak trunk lean low (4.0, 15%)"
+unknown__lat_pulldown__lat_pulldown_5,2,trunk_lean,insufficient,fault,111.71554772922912,extension at the top,"extension at the top low (105.4, 80%); peak trunk lean low (3.5, 5%); depth of flexion low (24.6, 5%)"
+unknown__lat_pulldown__lat_pulldown_6,1,trunk_lean,insufficient,fault,58.0563840287369,shoulder swing,"shoulder swing low (33.6, 29%); depth of flexion high (139.3, 24%); range of motion low (29.2, 15%)"
+unknown__lat_pulldown__lat_pulldown_6,2,trunk_lean,insufficient,fault,16.77870312276694,repetition duration,"repetition duration low (1.3, 29%); trunk movement during the rep low (0.9, 18%); extension at the top high (170.1, 16%)"
+unknown__lat_pulldown__lat_pulldown_6,9,trunk_lean,insufficient,fault,16.839740185234845,repetition duration,"repetition duration low (1.5, 33%); extension at the top high (174.3, 31%); depth of flexion high (95.9, 27%)"
+unknown__lat_pulldown__lat_pulldown_6,10,trunk_lean,insufficient,fault,27.78893173996852,depth of flexion,"depth of flexion high (115.7, 34%); repetition duration low (1.2, 28%); extension at the top high (176.3, 27%)"

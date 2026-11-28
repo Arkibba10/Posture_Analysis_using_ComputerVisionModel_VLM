@@ -355,7 +355,8 @@ def attach_manifest(reps: pd.DataFrame, manifest_path: Optional[Path],
 
 
 def apply_gates(df: pd.DataFrame, min_conf: float, min_front: float,
-                max_front: float) -> Tuple[pd.DataFrame, Dict[str, int]]:
+                max_front: float,
+                allow_missing_frontality: bool = False) -> Tuple[pd.DataFrame, Dict[str, int]]:
     """The same quality gates stage 3 uses, so both sides are filtered alike."""
     reasons: Dict[str, int] = {"_before": len(df)}
 
@@ -368,7 +369,12 @@ def apply_gates(df: pd.DataFrame, min_conf: float, min_front: float,
     if "mean_kp_conf" in df.columns:
         df = drop(df, df["mean_kp_conf"] >= min_conf, f"keypoint confidence < {min_conf}")
     if "frontality" in df.columns:
-        df = drop(df, df["frontality"].between(min_front, max_front), "viewpoint out of range")
+        frontality_ok = df["frontality"].between(min_front, max_front)
+        if allow_missing_frontality:
+            # Missing means "not recorded by this Stage 2 version", not a bad
+            # viewpoint. It is treated the same way as blank drive_valid_frac.
+            frontality_ok = frontality_ok | df["frontality"].isna()
+        df = drop(df, frontality_ok, "viewpoint out of range")
     if "duration_s" in df.columns:
         df = drop(df, df["duration_s"].between(0.4, 12.0), "implausible duration")
     if "rom_deg" in df.columns:
@@ -822,10 +828,13 @@ def run_exercise(exercise: str, good_all: pd.DataFrame, bad_all: pd.DataFrame,
     bad = bad_all[bad_all["exercise"] == exercise].copy() if not bad_all.empty \
         else pd.DataFrame(columns=good.columns)
 
+    allow_missing_front = getattr(args, "allow_missing_frontality", False)
     good, gates_good = apply_gates(good, args.min_conf,
-                                   args.min_frontality, args.max_frontality)
+                                   args.min_frontality, args.max_frontality,
+                                   allow_missing_front)
     bad, gates_bad = apply_gates(bad, args.min_conf,
-                                 args.min_frontality, args.max_frontality) \
+                                 args.min_frontality, args.max_frontality,
+                                 allow_missing_front) \
         if not bad.empty else (bad, {"_before": 0, "_kept": 0})
 
     if len(good) < args.min_reps:
@@ -1000,7 +1009,17 @@ def main() -> None:
     ap.add_argument("--min-conf", type=float, default=0.55)
     ap.add_argument("--min-frontality", type=float, default=0.30)
     ap.add_argument("--max-frontality", type=float, default=1.40)
+    ap.add_argument("--allow-missing-frontality", action="store_true",
+                    help="treat unrecorded frontality as pass, not as a bad viewpoint")
+    ap.add_argument("--feature-set", choices=("full", "no_trunk"), default="full",
+                    help="no_trunk removes trunk/shoulder columns when Stage 2 could not record them")
     args = ap.parse_args()
+
+    global FEATURES
+    if args.feature_set == "no_trunk":
+        FEATURES = [f for f in FEATURES if f not in (
+            "trunk_lean_mean_deg", "trunk_lean_max_deg",
+            "trunk_lean_range_deg", "shoulder_swing_range_deg")]
 
     good_root = Path(args.good_root)
     bad_root = Path(args.bad_root) if args.bad_root else good_root / "bad_run"

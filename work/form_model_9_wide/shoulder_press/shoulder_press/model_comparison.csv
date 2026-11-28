@@ -1,0 +1,4 @@
+exercise,model,threshold,train_fpr,heldout_good_fpr,bad_detection,control_flag_rate,n_train,n_heldout_good,n_bad,n_control,attributable_margin,auc_good_vs_bad,n_unlabeled
+shoulder_press,mahalanobis,15.5528,0.0588,0.25,0.4,0.25,85,20,15,4,0.15,0.7167,0
+shoulder_press,one_class_svm,0.0002,0.0588,0.5,0.9333333333333333,1.0,85,20,15,4,-0.0667,0.74,0
+shoulder_press,isolation_forest,0.6064,0.0588,0.3,0.2,0.0,85,20,15,4,0.2,0.6467,0

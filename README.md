@@ -48,6 +48,22 @@ hammer curl and shoulder press use the smaller study-only metrics because the
 full pool left them with 1, 8 and 10 reps after gates. Those three are reported
 as low-sample and are not used for statistical claims.
 
+## Expanded-video sensitivity runs
+
+All 682 local videos for the nine exercises were reprocessed from
+`E:\archive\verified_data\verified_data`, plus the study pool. These runs are
+**secondary sensitivity analyses**; the validated headline above is unchanged.
+
+| Run | Gates | Good videos per exercise | Finding |
+|---|---|---|---|
+| `work/form_model_9_expanded/` | Strict `frontality 0.30–1.40` | curl 69, bench 44, deadlift 21, hammer 50, lat 31, pull up 43, push up 26, shoulder 27, squat 57 | Three exercises remain below 30 because of viewpoint and missing-feature gates. |
+| `work/form_model_9_wide/` | Wide `frontality 0.05–1.60`, unrecorded frontality accepted; shoulder press uses a reduced feature set without trunk/shoulder columns | curl 86, bench 55, deadlift 31, hammer 58, lat 48, pull up 49, push up 57, shoulder 36, squat 72 | Every exercise reaches at least 30 videos, but detection gets worse: curl 9/16 and lat pulldown 9/15. More videos did not beat viewpoint quality. |
+
+The exact video lists and train/held-out splits are in
+`work/form_model_9_wide/VIDEO_COUNTS.md`. Shoulder press is the only exercise
+using the reduced feature set, because Stage 2 could not record trunk lean or
+shoulder swing for part of that pool; no values were imputed.
+
 `exercise_reference.json` and `stage5_vlm_benchmark.py` contain a wider label
 set for the separate 22-way VLM exercise-recognition benchmark. That benchmark
 is not part of the nine-exercise form study.
@@ -75,10 +91,18 @@ and `work/feature_probe/FINDINGS.md`.
 For the three low-sample exercises the study metrics folder was used as the
 good root with `--min-reps 15`. Bad repetitions are evaluation-only.
 
+The expanded runs add `--min-frontality 0.05 --max-frontality 1.60
+--allow-missing-frontality`; shoulder press in the wide run also uses
+`--feature-set no_trunk`. Those flags are not part of the validated headline
+setting.
+
 ## Repository layout
 
 - `code/` — pipeline and experiment scripts, technique reference JSON.
-- `work/form_model_9/` — reports and scores for all nine exercises.
+- `work/form_model_9/` — validated primary reports and scores for all nine exercises.
+- `work/form_model_9_validated/` — local-only backup of that validated run.
+- `work/form_model_9_expanded/` — strict-gate rerun on all 682 local videos.
+- `work/form_model_9_wide/` — wide-gate rerun where every exercise has ≥30 videos.
 - `work/form_model_attribution/` — direction-aware attribution analysis.
 - `work/feature_probe/` — viewpoint-gating and feature-subset limitation probes.
 - `work/live_sessions/` — text logs of the GPU Qwen2-VL demonstration.

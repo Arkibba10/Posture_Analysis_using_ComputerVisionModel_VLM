@@ -1,0 +1,4 @@
+exercise,model,threshold,train_fpr,heldout_good_fpr,bad_detection,control_flag_rate,n_train,n_heldout_good,n_bad,n_control,attributable_margin,auc_good_vs_bad,n_unlabeled
+hammer_curl,mahalanobis,23.8229,0.0561,0.2,1.0,1.0,107,30,3,3,0.0,0.9111,7
+hammer_curl,one_class_svm,0.0003,0.0561,0.3333333333333333,1.0,1.0,107,30,3,3,0.0,0.9167,7
+hammer_curl,isolation_forest,0.5667,0.0561,0.1,0.6666666666666666,1.0,107,30,3,3,-0.3333,0.9444,7

@@ -1,0 +1,47 @@
+[
+  {
+    "model": "mahalanobis",
+    "threshold": 19.9006,
+    "train_fpr": 0.0505,
+    "heldout_good_fpr": 0.125,
+    "bad_detection": 1.0,
+    "control_flag_rate": null,
+    "n_train": 99,
+    "n_heldout_good": 24,
+    "n_bad": 11,
+    "n_control": 0,
+    "attributable_margin": null,
+    "auc_good_vs_bad": 0.9432,
+    "n_unlabeled": 0
+  },
+  {
+    "model": "one_class_svm",
+    "threshold": 0.0002,
+    "train_fpr": 0.0505,
+    "heldout_good_fpr": 0.2916666666666667,
+    "bad_detection": 1.0,
+    "control_flag_rate": null,
+    "n_train": 99,
+    "n_heldout_good": 24,
+    "n_bad": 11,
+    "n_control": 0,
+    "attributable_margin": null,
+    "auc_good_vs_bad": 0.9583,
+    "n_unlabeled": 0
+  },
+  {
+    "model": "isolation_forest",
+    "threshold": 0.5829,
+    "train_fpr": 0.0505,
+    "heldout_good_fpr": 0.0,
+    "bad_detection": 0.9090909090909091,
+    "control_flag_rate": null,
+    "n_train": 99,
+    "n_heldout_good": 24,
+    "n_bad": 11,
+    "n_control": 0,
+    "attributable_margin": null,
+    "auc_good_vs_bad": 1.0,
+    "n_unlabeled": 0
+  }
+]

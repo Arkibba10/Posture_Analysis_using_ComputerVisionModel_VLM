@@ -1,0 +1,3 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__squat__squat_2,1,partial_rom,,fault,55.00670589330283,extension at the top,"extension at the top low (139.5, 81%); average trunk lean high (32.1, 12%); range of motion low (62.6, 2%)"
+unknown__squat__squat_2,2,partial_rom,,fault,49.80108221180391,extension at the top,"extension at the top low (139.5, 90%); average trunk lean high (26.7, 7%); up/down tempo balance low (0.5, 2%)"

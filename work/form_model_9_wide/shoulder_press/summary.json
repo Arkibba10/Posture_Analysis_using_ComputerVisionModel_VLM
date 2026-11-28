@@ -1,0 +1,49 @@
+{
+  "shoulder_press": [
+    {
+      "model": "mahalanobis",
+      "threshold": 15.5528,
+      "train_fpr": 0.0588,
+      "heldout_good_fpr": 0.25,
+      "bad_detection": 0.4,
+      "control_flag_rate": 0.25,
+      "n_train": 85,
+      "n_heldout_good": 20,
+      "n_bad": 15,
+      "n_control": 4,
+      "attributable_margin": 0.15,
+      "auc_good_vs_bad": 0.7167,
+      "n_unlabeled": 0
+    },
+    {
+      "model": "one_class_svm",
+      "threshold": 0.0002,
+      "train_fpr": 0.0588,
+      "heldout_good_fpr": 0.5,
+      "bad_detection": 0.9333333333333333,
+      "control_flag_rate": 1.0,
+      "n_train": 85,
+      "n_heldout_good": 20,
+      "n_bad": 15,
+      "n_control": 4,
+      "attributable_margin": -0.0667,
+      "auc_good_vs_bad": 0.74,
+      "n_unlabeled": 0
+    },
+    {
+      "model": "isolation_forest",
+      "threshold": 0.6064,
+      "train_fpr": 0.0588,
+      "heldout_good_fpr": 0.3,
+      "bad_detection": 0.2,
+      "control_flag_rate": 0.0,
+      "n_train": 85,
+      "n_heldout_good": 20,
+      "n_bad": 15,
+      "n_control": 4,
+      "attributable_margin": 0.2,
+      "auc_good_vs_bad": 0.6467,
+      "n_unlabeled": 0
+    }
+  ]
+}

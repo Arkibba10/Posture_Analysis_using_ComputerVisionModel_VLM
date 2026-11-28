@@ -1,0 +1,3 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__bench_press__bench_press_2,2,not_measurable,,control,31.27235795911758,trunk movement during the rep,"trunk movement during the rep high (65.2, 63%); shoulder swing high (115.7, 14%); range of motion high (170.0, 9%)"
+unknown__bench_press__bench_press_2,3,not_measurable,,control,47.821772714946896,trunk movement during the rep,"trunk movement during the rep high (76.9, 59%); shoulder swing high (169.5, 35%); extension at the top high (176.8, 5%)"

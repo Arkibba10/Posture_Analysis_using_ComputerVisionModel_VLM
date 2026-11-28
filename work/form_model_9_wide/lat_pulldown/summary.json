@@ -1,0 +1,49 @@
+{
+  "lat_pulldown": [
+    {
+      "model": "mahalanobis",
+      "threshold": 15.8123,
+      "train_fpr": 0.05,
+      "heldout_good_fpr": 0.06666666666666667,
+      "bad_detection": 0.6,
+      "control_flag_rate": 0.42857142857142855,
+      "n_train": 60,
+      "n_heldout_good": 15,
+      "n_bad": 15,
+      "n_control": 7,
+      "attributable_margin": 0.1714,
+      "auc_good_vs_bad": 0.9511,
+      "n_unlabeled": 0
+    },
+    {
+      "model": "one_class_svm",
+      "threshold": 0.0003,
+      "train_fpr": 0.05,
+      "heldout_good_fpr": 0.26666666666666666,
+      "bad_detection": 1.0,
+      "control_flag_rate": 0.8571428571428571,
+      "n_train": 60,
+      "n_heldout_good": 15,
+      "n_bad": 15,
+      "n_control": 7,
+      "attributable_margin": 0.1429,
+      "auc_good_vs_bad": 0.9867,
+      "n_unlabeled": 0
+    },
+    {
+      "model": "isolation_forest",
+      "threshold": 0.55,
+      "train_fpr": 0.05,
+      "heldout_good_fpr": 0.0,
+      "bad_detection": 0.3333333333333333,
+      "control_flag_rate": 0.42857142857142855,
+      "n_train": 60,
+      "n_heldout_good": 15,
+      "n_bad": 15,
+      "n_control": 7,
+      "attributable_margin": -0.0952,
+      "auc_good_vs_bad": 0.8667,
+      "n_unlabeled": 0
+    }
+  ]
+}

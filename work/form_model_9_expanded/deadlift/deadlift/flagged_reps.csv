@@ -1,0 +1,4 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__deadlift__deadlift_1,3,,,unlabeled,258.8467130776308,peak joint speed,"peak joint speed high (737.5, 101%); depth of flexion high (124.5, 1%); range of motion low (50.6, 1%)"
+unknown__deadlift__deadlift_32,3,not_measurable,,control,258.8467130776308,peak joint speed,"peak joint speed high (737.5, 101%); depth of flexion high (124.5, 1%); range of motion low (50.6, 1%)"
+unknown__deadlift__deadlift__7516,2,trunk_lean,insufficient,fault,38.04997497502881,peak joint speed,"peak joint speed high (377.9, 72%); extension at the top low (136.7, 20%); shoulder swing high (44.7, 17%)"

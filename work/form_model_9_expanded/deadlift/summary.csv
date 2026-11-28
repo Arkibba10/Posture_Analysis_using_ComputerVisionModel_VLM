@@ -1,0 +1,4 @@
+exercise,model,threshold,train_fpr,heldout_good_fpr,bad_detection,control_flag_rate,n_train,n_heldout_good,n_bad,n_control,attributable_margin,auc_good_vs_bad,n_unlabeled
+deadlift,mahalanobis,11.6437,0.0588,0.14285714285714285,1.0,0.3333333333333333,34,7,1,3,0.6667,0.8571,3
+deadlift,one_class_svm,0.0004,0.0588,0.42857142857142855,1.0,0.6666666666666666,34,7,1,3,0.3333,1.0,3
+deadlift,isolation_forest,0.5652,0.0588,0.14285714285714285,1.0,0.0,34,7,1,3,1.0,1.0,3

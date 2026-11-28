@@ -1,0 +1,4 @@
+exercise,model,threshold,train_fpr,heldout_good_fpr,bad_detection,control_flag_rate,n_train,n_heldout_good,n_bad,n_control,attributable_margin,auc_good_vs_bad,n_unlabeled
+bench_press,mahalanobis,20.8231,0.0517,0.125,,0.0,58,16,0,10,,,0
+bench_press,one_class_svm,0.0003,0.0517,0.5625,,0.6,58,16,0,10,,,0
+bench_press,isolation_forest,0.564,0.0517,0.125,,0.1,58,16,0,10,,,0
