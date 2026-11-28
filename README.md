@@ -19,7 +19,8 @@ exercise is part of the form-anomaly study.
    Qwen2-VL, and the reply is checked by a rule-based validator with a
    deterministic fallback.
 5. **Blind rating protocol** — a stratified sample of flagged/missed/passed
-   repetitions is packaged for two independent raters (`work/rating_round_wide/`).
+   repetitions is packaged for two independent raters from the validated model
+   (`work/rating_round_validated/`). The wide package is backup only.
 
 The contribution is the integration, downstream model selection on
 project-specific data, good-only fitting, and bounded evaluation that
@@ -98,15 +99,34 @@ flags, and one-class SVM gives 11/11 but 6/6 control flags and 3/6 held-good
 flags. The higher-detection alternatives therefore pay a clear false-positive
 cost. This comparison uses no expert ratings.
 
+## Level 2 metrics
+
+`work/eval_metrics/level2.csv` and `level2.md` are computed from the saved
+validated scores only. Lat pulldown is **10/11** faults with **1/6** held-good
+false alarms; curl is **8/11** faults. No percentage is reported for deadlift
+or pull up. These outputs are read-only with respect to `work/form_model`.
+
+## Level 1 pose benchmark
+
+`work/eval_metrics/level1.csv` uses Ultralytics pose metrics on COCO val2017
+with the packaged `coco-pose.yaml` at `imgsz=640`. The mAP@0.5:0.95 values are
+within 0.005 of the earlier benchmark: yolo11n-pose **0.503165** vs 0.502, and
+yolo26n-pose **0.568940** vs 0.568. Precision, recall, mAP@0.5 and F1 are from
+`metrics.pose`, not box metrics. No COCO train set was downloaded.
+
 ## Blind rating package
 
-`work/rating_round_wide/` rates the **wide secondary model**, because its
-source videos are all available locally. The rebuilt scores match the saved
-wide `rep_scores.csv` exactly. All 37 planned items were generated with Qwen:
-31 accepted replies and 6 deterministic fallbacks where the validator rejected
-contradictory model text. The sample covers 16 TP, 4 FN, 14 TN and 3 FP across
-lat pulldown and curl. Two independent rater sheets are ready; no rater scores
-have been analysed yet. See `work/rating_round_wide/FINDINGS.md`.
+`work/rating_round_validated/` is the current package for the two raters. It
+rebuilds the validated headline model exactly (max score difference `4e-15`),
+so Level 4 ratings join to the same Level 2 outcomes as the reported lat
+**10/11** and curl **8/11** results. The package contains 21 items: 16 TP, 4
+FN and 1 TN; no FP item had a source video available. Feedback sources are 18
+Qwen texts and 3 deterministic fallbacks. Two independent rater sheets are
+ready; no rater scores have been analysed yet.
+
+`work/rating_round_wide/` rates the **wide secondary model** and is kept only as
+a backup. It must not be sent to the raters: its ratings would join to a
+different Level 2 outcome set from the validated headline result.
 
 ## Validated run settings
 

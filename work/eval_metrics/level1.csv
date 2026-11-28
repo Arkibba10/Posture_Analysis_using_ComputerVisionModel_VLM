@@ -1,0 +1,3 @@
+model,weights,yaml,imgsz,precision_pose_mp,recall_pose_mr,f1,map50_pose,map50_95_pose,expected_map50_95,abs_diff
+yolo11n-pose,yolo11n-pose.pt,coco-pose.yaml,640,0.849483,0.760863,0.802735,0.808033,0.503165,0.502,0.001165
+yolo26n-pose,yolo26n-pose.pt,coco-pose.yaml,640,0.841422,0.782431,0.810855,0.830003,0.56894,0.568,0.00094

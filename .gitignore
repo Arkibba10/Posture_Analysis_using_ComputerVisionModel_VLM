@@ -38,6 +38,10 @@ __pycache__/
 /work/rating_round_wide/media/
 /work/rating_round_wide/model_inputs/
 /work/rating_round_wide/cache/
+# Validated rating round: keep sheets/keys/sample plan, not regenerable media
+/work/rating_round_validated/media/
+/work/rating_round_validated/model_inputs/
+/work/rating_round_validated/cache/
 /work/form_model_sweep/
 # Superseded seven-exercise run; kept locally, not part of the nine-exercise repo
 /work/form_model/
@@ -50,6 +54,11 @@ __pycache__/
 /work/live_sessions/*
 !/work/live_sessions/20261128_035231_barbell_biceps_curl/
 /work/live_sessions/*/vlm_frames/
+
+# COCO val benchmark cache (downloaded only to reproduce Level 1 metrics)
+/work/eval_metrics/coco-pose/
+/work/eval_metrics/downloads/
+/work/eval_metrics/runs/
 
 # Large extracted feature arrays are reproducible, not report artifacts
 *.npz
