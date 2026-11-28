@@ -10,8 +10,8 @@ good = t.load_reps(good_root, exclude_incorrect=True)
 bad = t.attach_manifest(t.load_reps(bad_root), manifest,
                         t.build_source_index(bad_root))
 
-for ex in ("barbell_biceps_curl", "lat_pulldown", "deadlift", "pull_up",
-           "push_up", "russian_twist", "squat"):
+for ex in ("barbell_biceps_curl", "bench_press", "deadlift", "hammer_curl",
+           "lat_pulldown", "pull_up", "push_up", "shoulder_press", "squat"):
     gg = good[good["exercise"] == ex].copy()
     bb = bad[bad["exercise"] == ex].copy()
     gg, _ = t.apply_gates(gg, 0.55, 0.30, 1.40)

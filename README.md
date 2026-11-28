@@ -1,8 +1,9 @@
 # G12 — Posture Analysis using Computer Vision Model & VLM
 
-End-to-end form-feedback system for gym exercises. The project combines
-pretrained perception and language models with a small one-class anomaly
-detector fitted **only on correct-form repetitions**.
+End-to-end form-feedback system for gym exercises. The project covers
+**exactly nine exercises**: barbell biceps curl, bench press, deadlift, hammer
+curl, lat pulldown, pull up, push up, shoulder press and squat. No other
+exercise is part of the form-anomaly study.
 
 ## What the system does
 
@@ -12,7 +13,7 @@ detector fitted **only on correct-form repetitions**.
    swing, duration, tempo and peak velocity are computed per repetition.
 3. **One-class detection** — Mahalanobis distance, one-class SVM and isolation
    forest are fitted on good repetitions only; incorrect repetitions are used
-   exclusively for evaluation. A 80:20 split by video prevents near-duplicate
+   exclusively for evaluation. An 80:20 split by video prevents near-duplicate
    leakage.
 4. **Feedback** — a masked frame plus numeric detector context is sent to
    Qwen2-VL, and the reply is checked by a rule-based validator with a
@@ -20,21 +21,43 @@ detector fitted **only on correct-form repetitions**.
 5. **Blind rating protocol** — a stratified sample of flagged/missed/passed
    repetitions is packaged for two independent raters.
 
-The scientific contribution is the integration, downstream model selection on
+The contribution is the integration, downstream model selection on
 project-specific data, good-only fitting, and bounded evaluation that
 separates **detection** from **attribution**. No foundation model was trained
 from scratch.
 
-## Headline results
+## Results for the nine exercises
 
-| Exercise | Detection | Control flags | Held-out good FPR | AUC | Statistical result |
+Mahalanobis model, threshold calibrated to flag 5% of training repetitions.
+
+| Exercise | Good reps (train/held) | Fault reps | Detection | Control flags | Status |
 |---|---:|---:|---:|---:|---|
-| Lat pulldown | **10/11** | 3/6 | 16.7% | 0.848 | Fisher p = 0.023, Bonferroni p = 0.046 |
-| Barbell biceps curl | **8/11** | n/a | 11.5% | 0.941 | Fisher p = 0.266, Bonferroni p = 0.531 (underpowered) |
+| Barbell biceps curl | 96 / 26 | 11 | **8/11** | n/a | Headline, underpowered (p = 0.266, corrected p = 0.531) |
+| Bench press | 15 / 3 | 0 | n/a | 5/10 | No faults to evaluate; study-only pool |
+| Deadlift | 30 / 11 | 1 | 0/1 | 1/3 | Too few faults for a percentage claim |
+| Hammer curl | 15 / 2 | 1 | 1/1 | n/a | One fault; study-only pool |
+| Lat pulldown | 53 / 6 | 11 | **10/11** | 3/6 | Headline (p = 0.023, corrected p = 0.046) |
+| Pull up | 164 / 46 | 1 | 1/1 | 6/12 | Too few faults for a percentage claim |
+| Push up | 145 / 24 | 4 | 4/4 | n/a | Held-out FPR 54.2%, not usable |
+| Shoulder press | 17 / 13 | 15 | 15/15 | 4/4 | FPR 53.8%, control flags 100%; confounded |
+| Squat | 90 / 23 | 8 | 2/8 | n/a | Weak; study pool |
+
+Only lat pulldown and barbell biceps curl have enough labelled faults for the
+headline comparison. Six exercises use the full processed pool; bench press,
+hammer curl and shoulder press use the smaller study-only metrics because the
+full pool left them with 1, 8 and 10 reps after gates. Those three are reported
+as low-sample and are not used for statistical claims.
+
+`exercise_reference.json` and `stage5_vlm_benchmark.py` contain a wider label
+set for the separate 22-way VLM exercise-recognition benchmark. That benchmark
+is not part of the nine-exercise form study.
+
+## Honest limitations
 
 Pooled not-measurable controls were flagged in **10/21** cases (~48%). This
-camera/source floor is a measured limitation: it bounds every detection claim.
-Pull-up and deadlift have too few labelled faults for percentages.
+camera/source floor is a measured limitation that bounds every detection
+claim. Held-out good FPR for lat pulldown is 16.7% (AUC 0.848); for curl it is
+11.5% (AUC 0.941).
 
 **Detection is validated; attribution is not.** All 10 flagged lat-pulldown
 trunk-lean faults were caught via flexion, extension, tempo or velocity; none
@@ -49,28 +72,28 @@ and `work/feature_probe/FINDINGS.md`.
 --train-frac 0.8 --seed 42 --target-fpr 0.05
 --min-conf 0.55 --min-frontality 0.30 --max-frontality 1.40`
 
-After gates: curl 52 good videos / 122 reps; lat pulldown 28 good videos /
-59 reps. Bad reps are evaluation-only. See `work/form_model/*/report.md`.
+For the three low-sample exercises the study metrics folder was used as the
+good root with `--min-reps 15`. Bad repetitions are evaluation-only.
 
 ## Repository layout
 
 - `code/` — pipeline and experiment scripts, technique reference JSON.
-- `work/form_model/` — validated reports, per-exercise results and scores.
+- `work/form_model_9/` — reports and scores for all nine exercises.
 - `work/form_model_attribution/` — direction-aware attribution analysis.
 - `work/feature_probe/` — viewpoint-gating and feature-subset limitation probes.
 - `work/live_sessions/` — text logs of the GPU Qwen2-VL demonstration.
 
 Not included: raw recordings, extracted keypoints/metrics, model weights,
-masked frames, and archives. These are excluded by `.gitignore` because of
-size and privacy. Obtain YOLO weights through `ultralytics` and Qwen2-VL
+masked frames, archives and caches. These are excluded by `.gitignore` because
+of size and privacy. Obtain YOLO weights through `ultralytics` and Qwen2-VL
 through Hugging Face before running the pipeline.
 
 ## Running the scripts
 
-Working Python stack used in validation: Python 3.13, NumPy, pandas,
-scikit-learn, SciPy, OpenCV, Pillow, joblib, Ultralytics, Transformers,
-bitsandbytes, Accelerate, PyTorch with CUDA, openpyxl and kagglehub. Qwen2-VL
-needs the CUDA environment; the system Python is CPU-only.
+Working Python stack: Python 3.13, NumPy, pandas, scikit-learn, SciPy, OpenCV,
+Pillow, joblib, Ultralytics, Transformers, bitsandbytes, Accelerate, PyTorch
+with CUDA, openpyxl and kagglehub. Qwen2-VL needs the CUDA environment; the
+system Python is CPU-only.
 
 Run from `code/` and use each script's `--help` for its arguments, for example:
 
@@ -81,9 +104,6 @@ python train_form_oneclass.py --help
 python live_pipeline.py --help
 python make_rating_items.py --help
 ```
-
-`make_rating_items.py` rebuilds the validated model and refuses to draw a
-rating sample unless its scores match the saved `rep_scores.csv`.
 
 ## Future work
 

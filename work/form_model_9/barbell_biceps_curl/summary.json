@@ -1,0 +1,49 @@
+{
+  "barbell_biceps_curl": [
+    {
+      "model": "mahalanobis",
+      "threshold": 23.8504,
+      "train_fpr": 0.0521,
+      "heldout_good_fpr": 0.11538461538461539,
+      "bad_detection": 0.7272727272727273,
+      "control_flag_rate": null,
+      "n_train": 96,
+      "n_heldout_good": 26,
+      "n_bad": 11,
+      "n_control": 0,
+      "attributable_margin": null,
+      "auc_good_vs_bad": 0.9406,
+      "n_unlabeled": 0
+    },
+    {
+      "model": "one_class_svm",
+      "threshold": 0.0002,
+      "train_fpr": 0.0521,
+      "heldout_good_fpr": 0.34615384615384615,
+      "bad_detection": 1.0,
+      "control_flag_rate": null,
+      "n_train": 96,
+      "n_heldout_good": 26,
+      "n_bad": 11,
+      "n_control": 0,
+      "attributable_margin": null,
+      "auc_good_vs_bad": 0.972,
+      "n_unlabeled": 0
+    },
+    {
+      "model": "isolation_forest",
+      "threshold": 0.577,
+      "train_fpr": 0.0521,
+      "heldout_good_fpr": 0.0,
+      "bad_detection": 0.5454545454545454,
+      "control_flag_rate": null,
+      "n_train": 96,
+      "n_heldout_good": 26,
+      "n_bad": 11,
+      "n_control": 0,
+      "attributable_margin": null,
+      "auc_good_vs_bad": 0.993,
+      "n_unlabeled": 0
+    }
+  ]
+}

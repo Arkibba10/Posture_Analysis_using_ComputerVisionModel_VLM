@@ -1,5 +1,0 @@
-video_id,rep_index,fault_type_code,fault_group,score,top_feature_pretty,top_contributors
-unknown__push_up__push_up,1,trunk_lean,fault,36.55237271916743,peak joint speed,"peak joint speed high (1106.4, 71%); average trunk lean high (103.0, 9%); extension at the top high (179.6, 8%)"
-unknown__push_up__push_up,2,trunk_lean,fault,33.24043454614698,peak joint speed,"peak joint speed high (973.0, 73%); repetition duration high (2.4, 18%); extension at the top high (179.6, 5%)"
-unknown__push_up__push_up_4,1,partial_rom,fault,52.605913362182015,depth of flexion,"depth of flexion high (147.2, 44%); trunk movement during the rep high (116.8, 35%); range of motion low (32.7, 9%)"
-unknown__push_up__push_up_4,2,partial_rom,fault,58.44762624265986,depth of flexion,"depth of flexion high (155.4, 48%); trunk movement during the rep high (125.5, 28%); range of motion low (23.8, 12%)"

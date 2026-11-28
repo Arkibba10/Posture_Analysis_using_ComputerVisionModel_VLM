@@ -1,0 +1,6 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__bench_press__bench_press,3,not_measurable,,control,13.965376889875804,repetition duration,"repetition duration low (0.5, 24%); range of motion low (88.2, 16%); extension at the top low (136.3, 14%)"
+unknown__bench_press__bench_press,4,not_measurable,,control,24.444230505842377,depth of flexion,"depth of flexion high (103.3, 51%); range of motion low (37.1, 39%); trunk movement during the rep low (9.9, 6%)"
+unknown__bench_press__bench_press,5,not_measurable,,control,19.826151446677958,depth of flexion,"depth of flexion high (89.0, 40%); range of motion low (62.2, 24%); repetition duration low (0.5, 20%)"
+unknown__bench_press__bench_press_2,1,not_measurable,,control,20.500223408495312,repetition duration,"repetition duration high (3.8, 58%); up/down tempo balance low (0.2, 11%); extension at the top high (180.0, 9%)"
+unknown__bench_press__benchpress,1,not_measurable,,control,13.376190170960458,repetition duration,"repetition duration high (3.8, 76%); shoulder swing high (136.6, 10%); trunk movement during the rep low (14.8, 6%)"

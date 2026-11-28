@@ -1,0 +1,49 @@
+{
+  "bench_press": [
+    {
+      "model": "mahalanobis",
+      "threshold": 11.7876,
+      "train_fpr": 0.0667,
+      "heldout_good_fpr": 0.0,
+      "bad_detection": null,
+      "control_flag_rate": 0.5,
+      "n_train": 15,
+      "n_heldout_good": 3,
+      "n_bad": 0,
+      "n_control": 10,
+      "attributable_margin": null,
+      "auc_good_vs_bad": null,
+      "n_unlabeled": 0
+    },
+    {
+      "model": "one_class_svm",
+      "threshold": 0.0003,
+      "train_fpr": 0.0667,
+      "heldout_good_fpr": 0.3333333333333333,
+      "bad_detection": null,
+      "control_flag_rate": 0.9,
+      "n_train": 15,
+      "n_heldout_good": 3,
+      "n_bad": 0,
+      "n_control": 10,
+      "attributable_margin": null,
+      "auc_good_vs_bad": null,
+      "n_unlabeled": 0
+    },
+    {
+      "model": "isolation_forest",
+      "threshold": 0.5656,
+      "train_fpr": 0.0667,
+      "heldout_good_fpr": 0.0,
+      "bad_detection": null,
+      "control_flag_rate": 0.0,
+      "n_train": 15,
+      "n_heldout_good": 3,
+      "n_bad": 0,
+      "n_control": 10,
+      "attributable_margin": null,
+      "auc_good_vs_bad": null,
+      "n_unlabeled": 0
+    }
+  ]
+}
