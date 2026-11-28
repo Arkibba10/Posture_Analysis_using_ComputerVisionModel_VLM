@@ -87,6 +87,17 @@ That duplicated source affects the already-small pull-up/push-up evaluation
 counts, so those two exercises are excluded from percentage claims until the
 clip is relabelled and reprocessed.
 
+## Non-expert baseline comparison
+
+`work/baseline_comparison/` compares the fitted Mahalanobis detector with
+trivial bounds, an `Any-2SD` univariate rule fitted only on good training
+reps, and the other two fitted detectors. On the validated lat-pulldown test
+set, Mahalanobis gives **10/11** faults with **3/6** control flags and **1/6**
+held-good flags; `Any-2SD` gives 8/11 with 6/6 control flags and 2/6 held-good
+flags, and one-class SVM gives 11/11 but 6/6 control flags and 3/6 held-good
+flags. The higher-detection alternatives therefore pay a clear false-positive
+cost. This comparison uses no expert ratings.
+
 ## Blind rating package
 
 `work/rating_round_wide/` rates the **wide secondary model**, because its
