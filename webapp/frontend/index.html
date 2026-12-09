@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="FORMA - a phone-first training app whose Form Review feature counts matched reps, reps flagged for review and reps not scored, for the supported movements."
+    />
+    <meta name="theme-color" content="#0A0A0A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..127,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>FORMA - Form Review</title>
+    <script>
+      // The bundle must be served by the backend. Opening this file directly
+      // (file://) cannot work, so say so instead of rendering a blank page.
+      if (location.protocol === 'file:') {
+        document.addEventListener('DOMContentLoaded', function () {
+          document.body.innerHTML =
+            '<main style="font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:1.5rem;line-height:1.6">' +
+            '<h1 style="font-size:1.4rem">Start the app first</h1>' +
+            '<p>Opening this HTML file directly does not work. The app runs from a local server.</p>' +
+            '<p>On Windows, double-click <code>start.cmd</code> in the package root.</p>' +
+            '<p>Or run the backend, then open <a href="http://127.0.0.1:8000/">http://127.0.0.1:8000/</a>.</p>' +
+            '</main>';
+        });
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('forma.theme');
+          var mode = stored === 'dark' || stored === 'light' || stored === 'system' ? stored : 'system';
+          var dark =
+            mode === 'dark' ||
+            (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

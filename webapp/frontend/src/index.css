@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens */
+
+:root {
+  color-scheme: dark;
+  --c-bg: #0a0a0a;
+  --c-surface: #141414;
+  --c-raised: #1d1d1d;
+  --c-hair: #2a2a2a;
+  --c-ink: #f5f5f2;
+  --c-muted: #8a8a85;
+  --c-accent: #c6ff00;
+  --c-on-accent: #0a0a0a;
+  /* Dark mode: lime is allowed as text and thin lines. */
+  --c-accent-ink: #c6ff00;
+  --c-outline: #c6ff00;
+  --grain-opacity: 0.16;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: #f5f5f2;
+  --c-surface: #ffffff;
+  --c-raised: #ecece7;
+  --c-hair: #dadad3;
+  --c-ink: #0a0a0a;
+  --c-muted: #6b6b66;
+  --c-accent: #c6ff00;
+  --c-on-accent: #0a0a0a;
+  /* Light mode: lime is a fill only. Text and hairlines fall back to ink. */
+  --c-accent-ink: #0a0a0a;
+  --c-outline: #0a0a0a;
+  --grain-opacity: 0.1;
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-raised: var(--c-raised);
+  --color-hair: var(--c-hair);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-onaccent: var(--c-on-accent);
+  --color-accentink: var(--c-accent-ink);
+
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-tile: 24px;
+  --radius-ctl: 12px;
+}
+
+/* -------------------------------------------------------------------- base */
+
+html {
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  /* Keep scroll targets clear of the sticky header. */
+  scroll-padding-top: 4.5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+::selection {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent-ink);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------- typography */
+
+.display {
+  font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 64, "wght" 800;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.015em;
+}
+
+.display-mid {
+  font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 76, "wght" 700;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+}
+
+.outline-type {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--c-outline);
+}
+
+@media (min-width: 768px) {
+  .outline-type {
+    -webkit-text-stroke-width: 2px;
+  }
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* ---------------------------------------------------------------- surfaces */
+
+.grain {
+  position: relative;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+.halftone {
+  background-image: radial-gradient(currentColor 1px, transparent 1.3px);
+  background-size: 7px 7px;
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--c-on-accent) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+/* Timeline segments carry the same three patterns as the rep markers:
+   solid = matched reference, hatched = flagged for review, dotted = not scored. */
+.seg-solid {
+  background-color: var(--c-accent);
+}
+
+.seg-hatch {
+  background-color: var(--c-accent);
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--c-on-accent) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+.seg-dot {
+  background-color: transparent;
+  border: 1.5px dashed var(--c-muted);
+  background-image: radial-gradient(var(--c-muted) 1px, transparent 1.2px);
+  background-size: 5px 5px;
+}
+
+.dotgrid {
+  background-image: radial-gradient(var(--c-hair) 1px, transparent 1.2px);
+  background-size: 10px 10px;
+}
+
+/* ----------------------------------------------------------------- marquee */
+
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 42s linear infinite;
+}
+
+/* Reading a ticker should not fight the reader: pause on hover or focus. */
+.marquee-mask:hover .marquee-track,
+.marquee-mask:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.pulse-soft {
+  animation: pulse-soft 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.scan-line {
+  animation: scan 2.4s ease-in-out infinite;
+}
+
+@keyframes scan {
+  0%,
+  100% {
+    transform: translateY(-6%);
+  }
+  50% {
+    transform: translateY(6%);
+  }
+}
+
+/* -------------------------------------------------------------- utilities */
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 80;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  padding: 10px 16px;
+  border-radius: var(--radius-ctl);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  left: 12px;
+}
+
+.safe-bottom {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .pulse-soft,
+  .scan-line {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
