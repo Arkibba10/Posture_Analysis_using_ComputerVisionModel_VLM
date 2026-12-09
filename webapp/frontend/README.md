@@ -1,73 +1,33 @@
-# React + TypeScript + Vite
+# FORMA web front end
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Phone-first UI for the G12 video form-review study. This repository is the
+static front end only; all pose estimation, repetition counting and form
+scoring run in the FastAPI review service.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```powershell
+npm install
+npm run dev      # http://127.0.0.1:5173, proxies /api to 127.0.0.1:8000
+npm run build    # production build in dist/
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Start the FastAPI backend first. It normally serves the built `dist/` itself,
+so the packaged app needs no separate web server.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Deploying to Vercel
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+The project is connected to this repository, so pushes to `main` deploy
+automatically. Build settings are pinned in `vercel.json` (Vite, `npm run
+build`, output `dist`).
+
+Vercel hosts the UI only. It cannot run the GPU pipeline or the live-pose
+WebSocket. Point the build at the public HTTPS origin of the review service:
+
+| Variable | Meaning |
+|---|---|
+| `VITE_API_BASE_URL` | `https://` origin of the FastAPI service, e.g. `https://forma-api.example.com`. Leave empty when FastAPI serves the app itself. |
+
+The API client calls `<origin>/api`; the live client converts the same origin to
+`wss://` for `/api/live/stream`. Without this variable the deployed UI loads but
+shows the service-unavailable state instead of inventing data.
