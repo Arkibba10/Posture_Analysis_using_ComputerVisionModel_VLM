@@ -770,13 +770,6 @@ export default function ReviewLive() {
               </ol>
             </div>
 
-            {selected?.experimental ? (
-              <div className="rounded-ctl border border-warn/40 px-3 py-2.5">
-                <p className="label text-warn">EXPERIMENTAL MOVEMENT</p>
-                <p className="mt-1 text-[13px] leading-snug text-muted">{selected.caveat}</p>
-              </div>
-            ) : null}
-
             <p className="mono text-[11px] leading-relaxed text-muted">
               LIVE FRAMES ARE SENT TO THIS APP&apos;S POSE SERVICE. THEY ARE PROCESSED IN MEMORY
               AND ARE NOT WRITTEN TO DISK IN THIS BUILD.

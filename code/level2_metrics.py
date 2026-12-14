@@ -247,7 +247,7 @@ def main() -> None:
         "no labelled fault repetitions, so detection is undefined; its control",
         "flags are the only evidence. Hammer curl and shoulder press are now",
         "measured on enough held-out good repetitions to show they fail as",
-        "general-purpose detectors, and the app marks them experimental.",
+        "general-purpose detectors; those counts are reported below.",
         "",
         "| Exercise | TP | FN | FP | TN | Control flagged |",
         "|---|---:|---:|---:|---:|---:|",

@@ -47,9 +47,6 @@ export function ExercisePicker({ value, onChange, columns = 'grid-cols-3 sm:grid
               <span id={`${idPrefix}-${exercise.id}`}>
                 {exercise.view === 'front' ? 'FRONT' : 'SIDE'}
               </span>
-              {exercise.experimental ? (
-                <span className="text-warn">EXPERIMENTAL</span>
-              ) : null}
             </span>
           </button>
         );

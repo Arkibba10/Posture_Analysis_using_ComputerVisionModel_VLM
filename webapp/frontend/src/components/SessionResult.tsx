@@ -6,7 +6,6 @@ import { RepPoseCompare } from './RepPoseCompare';
 import { STATUS_META, StatusMarker } from './StatusMarker';
 import { formatClock, formatDuration, formatStamp } from '../lib/format';
 import type { ApiJob, ApiMetric, ApiSession } from '../lib/api';
-import { exerciseByPipelineId } from '../lib/exercises';
 
 function basename(path: string): string {
   if (!path) return '—';
@@ -52,7 +51,6 @@ export function SessionResult({
   const counts = session.counts;
   const previewUrl = job?.processedUrl ?? job?.clipUrl ?? null;
   const processed = Boolean(job?.processedUrl);
-  const exercise = exerciseByPipelineId(session.exercise);
 
   return (
     <div className="flex flex-col gap-4">
@@ -73,23 +71,12 @@ export function SessionResult({
               COUNTS ONLY
             </span>
           ) : null}
-          {exercise?.experimental ? (
-            <span className="label rounded-full border border-warn/50 px-2.5 py-1 text-warn">
-              EXPERIMENTAL
-            </span>
-          ) : null}
           <span className="label text-muted">{formatStamp(session.capturedAt)}</span>
         </div>
         <h1 className="display-mid mt-3 text-2xl sm:text-3xl">{session.title}</h1>
         <p className="mt-2 max-w-[62ch] text-[14px] leading-relaxed text-muted sm:text-[15px]">
           {session.summary}
         </p>
-        {exercise?.experimental ? (
-          <p className="mt-2 rounded-ctl border border-warn/40 px-3 py-2 text-[13px] leading-snug text-warn">
-            <span className="label">EXPERIMENTAL · </span>
-            {exercise.caveat} Treat this verdict as a demonstration, not a validated result.
-          </p>
-        ) : null}
         <p className="label mt-2 text-muted">
           {session.reps.length} REP{ session.reps.length === 1 ? '' : 'S' } · {formatDuration(session.durationMs)} ·{' '}
           {session.engine || 'Pipeline session'}

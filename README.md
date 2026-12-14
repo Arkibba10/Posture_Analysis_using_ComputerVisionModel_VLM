@@ -36,13 +36,13 @@ viewpoint gate accepts side views for push-up only.
 | Exercise | Good reps (train/held) | Fault reps | Detection | Control flags | Held-out good FPR | Status |
 |---|---:|---:|---:|---:|---:|---|
 | Barbell biceps curl | 96 / 26 | 11 | **8/11** | n/a | 3/26 | Headline, underpowered (p = 0.083, corrected p = 0.167) |
-| Bench press | 66 / 16 | 0 | n/a | 0/10 | 1/16 | No faults to evaluate; experimental |
+| Bench press | 66 / 16 | 0 | n/a | 0/10 | 1/16 | No faults to evaluate; 1/16 held-out good flagged |
 | Deadlift | 30 / 11 | 1 | 0/1 | 1/3 | 1/11 | Too few faults for a percentage claim |
-| Hammer curl | 94 / 36 | 1 | 0/1 | n/a | 12/36 | Held-out false alarms too high; experimental |
+| Hammer curl | 94 / 36 | 1 | 0/1 | n/a | 12/36 | Held-out false alarms too high |
 | Lat pulldown | 53 / 6 | 11 | **10/11** | 3/6 | 1/6 | Headline (p = 0.004, corrected p = 0.009) |
 | Pull up | 164 / 46 | 1 | 1/1 | 6/12 | 9/46 | Too few faults for a percentage claim |
 | Push up | 267 / 28 | 4 | 4/4 | 0/1 | 2/28 | Usable after coverage fix |
-| Shoulder press | 83 / 16 | 15 | 10/15 | 4/4 | 9/16 | Held-out false alarms and controls too high; experimental |
+| Shoulder press | 83 / 16 | 15 | 10/15 | 4/4 | 9/16 | Held-out false alarms and controls too high |
 | Squat | 90 / 23 | 8 | 2/8 | n/a | 2/23 | Weak separation; counts only |
 
 Only lat pulldown and barbell biceps curl have enough labelled faults for the
@@ -50,7 +50,7 @@ headline comparison. Counts are shown next to every rate, and no percentage is
 reported for deadlift or pull up. Bench press has no fault repetitions, so its
 detection is undefined. Hammer curl and shoulder press became measurable only
 after the missing stage-2 clips were scored, and both then failed on held-out
-good repetitions; the app marks those three movements as experimental. The
+good repetitions; those counts are reported above. The
 pooled control floor is **14/36 (39%)**; the two-sided Fisher tests compare each
 exercise's faults against that pooled set, with a Bonferroni correction for two
 comparisons.
@@ -88,7 +88,7 @@ camera/source floor is a measured limitation that bounds every detection
 claim. Held-out good false alarms: lat pulldown 1/6 (AUC 0.848), curl 3/26
 (AUC 0.941), push-up 2/28 (AUC 0.929), squat 2/23 (AUC 0.603). Hammer curl
 (12/36) and shoulder press (9/16, with all 4 controls flagged) fail on held-out
-good repetitions and are marked experimental in the app.
+good repetitions; the counts above carry that limitation.
 
 **Detection is validated; attribution is not.** All 10 flagged lat-pulldown
 trunk-lean faults were caught via flexion, extension, tempo or velocity; none

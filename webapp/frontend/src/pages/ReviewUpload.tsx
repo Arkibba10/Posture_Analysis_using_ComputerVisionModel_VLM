@@ -191,12 +191,6 @@ export default function ReviewUpload() {
               <p className="label mt-3 text-muted">
                 SELECTED · {selected.name.toUpperCase()} · {selected.view === 'side' ? 'SIDE' : 'FRONT'} VIEW
               </p>
-              {selected.experimental ? (
-                <p className="mt-2 rounded-ctl border border-warn/40 px-3 py-2 text-[12px] leading-snug text-warn">
-                  <span className="label">EXPERIMENTAL · </span>
-                  {selected.caveat}
-                </p>
-              ) : null}
             </>
           ) : (
             <p className="label mt-3 text-muted">NOTHING SELECTED YET</p>

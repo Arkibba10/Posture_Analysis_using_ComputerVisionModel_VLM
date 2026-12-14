@@ -108,9 +108,6 @@ export default function Home() {
               <span className="label tnum text-muted">{String(i + 1).padStart(2, '0')}</span>
               <span className="min-w-0 flex flex-col">
                 <span className="truncate text-[13px] font-semibold">{exercise.name}</span>
-                {exercise.experimental ? (
-                  <span className="label text-warn">EXPERIMENTAL</span>
-                ) : null}
               </span>
             </li>
           ))}
