@@ -1,0 +1,6 @@
+video_id,rep_index,fault_type_code,fault_direction,fault_group,score,top_feature_pretty,top_contributors
+unknown__deadlift__deadlift_1,3,,,unlabeled,39.559877790333076,peak joint speed,"peak joint speed high (737.5, 77%); peak trunk lean high (72.6, 12%); depth of flexion high (124.5, 7%)"
+unknown__deadlift__deadlift_2,1,,,unlabeled,25.91899199531565,shoulder swing,"shoulder swing high (91.1, 87%); trunk movement during the rep high (106.8, 19%); peak trunk lean high (110.3, 17%)"
+unknown__deadlift__deadlift_2,2,,,unlabeled,35.4516859587222,shoulder swing,"shoulder swing high (90.5, 59%); trunk movement during the rep high (111.4, 30%); peak trunk lean high (113.2, 24%)"
+unknown__deadlift__deadlift_32,3,not_measurable,,control,39.559877790333076,peak joint speed,"peak joint speed high (737.5, 77%); peak trunk lean high (72.6, 12%); depth of flexion high (124.5, 7%)"
+unknown__deadlift__deadlift_4,1,not_measurable,,control,24.41653602252885,shoulder swing,"shoulder swing high (90.2, 91%); trunk movement during the rep high (105.8, 26%); peak trunk lean high (108.0, 11%)"

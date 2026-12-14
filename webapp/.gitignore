@@ -1,0 +1,17 @@
+# Runtime data is disposable.
+backend/data/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/tests/test_answers.csv
+
+# Node
+frontend/node_modules/
+
+# Local environment
+.env
+.env.local
+
+# Generated HTTPS certificates (private keys must never be committed)
+certs/
+
+# Note: frontend/dist is intentionally committed — the backend serves it.

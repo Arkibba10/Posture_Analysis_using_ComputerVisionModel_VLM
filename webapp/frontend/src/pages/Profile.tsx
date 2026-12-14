@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Copy, Download, Trash2 } from 'lucide-react';
-import { Caption, RegCross, SectionDivider, Sticker } from '../components/Bits';
+import { Caption, SectionDivider } from '../components/Bits';
 import { Toggle } from '../components/Bits';
 import { ShareCard } from '../components/ShareCard';
 import {
@@ -550,53 +550,13 @@ export default function Profile() {
         </div>
       </section>
 
-      {/* Admin -------------------------------------------------------------- */}
-      <SectionDivider label="ADMIN AREA" hint="NOT IN THE MAIN NAVIGATION" />
-      <section className="flex flex-col gap-3 rounded-tile border border-hair bg-raised p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Sticker tone="outline">INTERNAL</Sticker>
-            <RegCross className="text-accentink" />
-          </div>
-          <h2 className="display-mid mt-2 text-xl">Reviewer mode and evaluation</h2>
-          <p className="mt-1.5 max-w-[52ch] text-[14px] leading-snug text-muted">
-            Blinded rep review and the evaluation overview. Ground-truth labels are hidden in the
-            reviewer view.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link
-            to="/admin/reviewer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-ctl bg-accent px-5 text-[15px] font-bold text-onaccent transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
-          >
-            Reviewer mode
-          </Link>
-          <Link
-            to="/admin"
-            className="inline-flex min-h-12 items-center gap-2 rounded-ctl border border-hair px-5 text-[15px] font-semibold text-ink transition-colors hover:border-accentink"
-          >
-            Evaluation overview
-          </Link>
-        </div>
-      </section>
-
-      {/* Not built yet ------------------------------------------------------ */}
-      <section className="dotgrid flex flex-col gap-2 rounded-tile border border-dashed border-hair bg-surface p-5">
-        <h2 className="display-mid text-lg">Not connected yet</h2>
-        <ul className="flex flex-col gap-2">
-          {[
-            { name: 'Account and cloud sync', detail: 'Data lives in this browser only', phase: 'LATER' },
-            { name: 'Live device sync', detail: 'Connect states are stored locally', phase: 'LATER' },
-            { name: 'Pose estimation pipeline', detail: 'No video is analysed here', phase: 'LATER' },
-          ].map((item) => (
-            <li key={item.name} className="flex items-center justify-between gap-3 rounded-ctl border border-hair bg-bg px-3 py-2.5">
-              <span className="text-[13px] font-semibold">{item.name}</span>
-              <span className="label text-muted">{item.phase}</span>
-            </li>
-          ))}
-        </ul>
-        <Caption>NO FIGURES ARE SHOWN HERE UNTIL THE FEATURE EXISTS.</Caption>
-      </section>
+      <Link
+        to="/labs"
+        className="label inline-flex min-h-11 items-center gap-2 text-muted transition-colors hover:text-ink"
+      >
+        PROTOTYPE SCREENS
+        <span aria-hidden="true">→</span>
+      </Link>
 
       <Link
         to="/"

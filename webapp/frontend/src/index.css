@@ -4,34 +4,40 @@
 
 :root {
   color-scheme: dark;
-  --c-bg: #0a0a0a;
-  --c-surface: #141414;
-  --c-raised: #1d1d1d;
-  --c-hair: #2a2a2a;
-  --c-ink: #f5f5f2;
-  --c-muted: #8a8a85;
+  --c-bg: #09090a;
+  --c-surface: #121214;
+  --c-raised: #1a1a1d;
+  --c-hair: #27272b;
+  --c-ink: #f3f3ef;
+  --c-muted: #9b9b94;
   --c-accent: #c6ff00;
   --c-on-accent: #0a0a0a;
   /* Dark mode: lime is allowed as text and thin lines. */
   --c-accent-ink: #c6ff00;
+  --c-good: #c6ff00;
+  --c-warn: #ffb020;
+  --c-bad: #ff6b6b;
   --c-outline: #c6ff00;
-  --grain-opacity: 0.16;
+  --grain-opacity: 0;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --c-bg: #f5f5f2;
+  --c-bg: #f6f6f3;
   --c-surface: #ffffff;
-  --c-raised: #ecece7;
-  --c-hair: #dadad3;
-  --c-ink: #0a0a0a;
+  --c-raised: #ecece8;
+  --c-hair: #dededa;
+  --c-ink: #101012;
   --c-muted: #6b6b66;
   --c-accent: #c6ff00;
   --c-on-accent: #0a0a0a;
   /* Light mode: lime is a fill only. Text and hairlines fall back to ink. */
-  --c-accent-ink: #0a0a0a;
-  --c-outline: #0a0a0a;
-  --grain-opacity: 0.1;
+  --c-accent-ink: #101012;
+  --c-good: #5c7a00;
+  --c-warn: #a35f00;
+  --c-bad: #c62828;
+  --c-outline: #101012;
+  --grain-opacity: 0;
 }
 
 @theme inline {
@@ -44,12 +50,15 @@
   --color-accent: var(--c-accent);
   --color-onaccent: var(--c-on-accent);
   --color-accentink: var(--c-accent-ink);
+  --color-good: var(--c-good);
+  --color-warn: var(--c-warn);
+  --color-bad: var(--c-bad);
 
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --radius-tile: 24px;
-  --radius-ctl: 12px;
+  --radius-tile: 20px;
+  --radius-ctl: 10px;
 }
 
 /* -------------------------------------------------------------------- base */
@@ -85,29 +94,24 @@ body {
 
 .display {
   font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
-  font-variation-settings: "wdth" 64, "wght" 800;
+  font-variation-settings: "wdth" 82, "wght" 750;
   text-transform: uppercase;
-  line-height: 0.84;
-  letter-spacing: -0.015em;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
 }
 
 .display-mid {
   font-family: "Archivo", ui-sans-serif, system-ui, sans-serif;
-  font-variation-settings: "wdth" 76, "wght" 700;
+  font-variation-settings: "wdth" 90, "wght" 680;
   text-transform: uppercase;
-  line-height: 0.92;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.008em;
 }
 
+/* Kept as a no-op so older markup renders solid instead of outlined. */
 .outline-type {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--c-outline);
-}
-
-@media (min-width: 768px) {
-  .outline-type {
-    -webkit-text-stroke-width: 2px;
-  }
+  color: inherit;
+  -webkit-text-stroke: 0;
 }
 
 .mono {

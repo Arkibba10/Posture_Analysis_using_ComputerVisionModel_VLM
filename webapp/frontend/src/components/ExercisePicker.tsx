@@ -43,8 +43,13 @@ export function ExercisePicker({ value, onChange, columns = 'grid-cols-3 sm:grid
             <span className={`text-[13px] font-semibold leading-tight ${selected ? 'text-ink' : 'text-muted'}`}>
               {exercise.name}
             </span>
-            <span id={`${idPrefix}-${exercise.id}`} className="label text-muted">
-              {exercise.view === 'front' ? 'FRONT' : 'SIDE'}
+            <span className="label flex flex-col gap-1 text-muted">
+              <span id={`${idPrefix}-${exercise.id}`}>
+                {exercise.view === 'front' ? 'FRONT' : 'SIDE'}
+              </span>
+              {exercise.experimental ? (
+                <span className="text-warn">EXPERIMENTAL</span>
+              ) : null}
             </span>
           </button>
         );

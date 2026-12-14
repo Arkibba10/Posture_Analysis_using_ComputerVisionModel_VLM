@@ -1,0 +1,4 @@
+exercise,model,threshold,train_fpr,heldout_good_fpr,bad_detection,control_flag_rate,n_train,n_heldout_good,n_bad,n_control,attributable_margin,auc_good_vs_bad,n_unlabeled
+push_up,mahalanobis,28.7391,0.0524,0.07142857142857142,1.0,0.0,267,28,4,1,1.0,0.9286,0
+push_up,one_class_svm,0.0001,0.0524,0.2857142857142857,1.0,0.0,267,28,4,1,1.0,0.9821,0
+push_up,isolation_forest,0.566,0.0524,0.07142857142857142,0.75,0.0,267,28,4,1,0.75,0.9286,0

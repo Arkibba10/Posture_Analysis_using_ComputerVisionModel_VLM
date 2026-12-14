@@ -10,7 +10,20 @@ export interface Exercise {
   distance: string;
   /** Three short camera-angle instructions. Diagram + copy only, not analysis. */
   angle: [string, string, string];
+  /**
+   * True when the movement's own held-out evidence is weak, or when it has no
+   * labelled fault repetitions at all. The UI then states the measured numbers
+   * rather than presenting the verdict as validated.
+   */
+  experimental?: boolean;
+  /** One-line, count-based caveat. Never a percentage for deadlift/pull-up. */
+  caveat?: string;
 }
+
+/** Pipeline folder names that differ from the browser exercise id. */
+const PIPELINE_IDS: Partial<Record<ExerciseId, string>> = {
+  barbell_curl: 'barbell_biceps_curl',
+};
 
 /**
  * The nine movements Form Review supports. Nothing else is supported — the UI
@@ -40,6 +53,8 @@ export const EXERCISES: Exercise[] = [
       'Camera at bench height, bar and hips both inside the frame.',
       'Leave headroom above the bar so the lockout is not cropped.',
     ],
+    experimental: true,
+    caveat: 'No labelled fault reps yet; 1 of 16 held-out good reps flagged.',
   },
   {
     id: 'deadlift',
@@ -64,6 +79,8 @@ export const EXERCISES: Exercise[] = [
       'Camera at chest height, elbows and wrists inside the frame.',
       'Stand clear of the camera path so the phone is not knocked.',
     ],
+    experimental: true,
+    caveat: '12 of 36 held-out good reps flagged, so form scores are experimental.',
   },
   {
     id: 'lat_pulldown',
@@ -112,6 +129,8 @@ export const EXERCISES: Exercise[] = [
       'Camera at chest height, headroom for the full lockout.',
       'Back up so the dumbbell path is not clipped at the top.',
     ],
+    experimental: true,
+    caveat: '9 of 16 held-out good reps and all 4 controls flagged, so form scores are experimental.',
   },
   {
     id: 'squat',
@@ -132,6 +151,12 @@ export const SUPPORTED_COUNT = EXERCISES.length; // exactly nine
 export function exerciseById(id: ExerciseId | null | undefined): Exercise | undefined {
   if (!id) return undefined;
   return EXERCISES.find((e) => e.id === id);
+}
+
+/** Look up by pipeline folder name (e.g. barbell_biceps_curl). */
+export function exerciseByPipelineId(id: string | null | undefined): Exercise | undefined {
+  if (!id) return undefined;
+  return EXERCISES.find((e) => (PIPELINE_IDS[e.id] ?? e.id) === id);
 }
 
 export function isSupported(id: string): id is ExerciseId {

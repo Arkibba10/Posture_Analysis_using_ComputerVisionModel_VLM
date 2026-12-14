@@ -1,5 +1,11 @@
 # Videos used — nine-exercise rebuild
 
+> **Historical evidence.** This file describes the earlier strict-gate rerun
+> (`work/form_model_9_expanded`), not the shipped model. The canonical model is
+> `work/form_model`, whose coverage, counts and held-out false alarms are in
+> `work/eval_metrics/level2.md`. See `work/eval_metrics/view_gate_ablation.md` for
+> the per-exercise viewpoint-gate decision.
+
 Good videos are fitted. Fault/control/unlabelled videos are evaluation-only.
 `T` = training split, `H` = held-out split. Source tags identify the dataset folder.
 

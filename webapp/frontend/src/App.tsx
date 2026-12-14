@@ -22,6 +22,7 @@ import ConnectedDevices from './pages/Devices';
 import Profile from './pages/Profile';
 import AdminOverview from './pages/AdminOverview';
 import AdminReviewer from './pages/AdminReviewer';
+import Labs from './pages/Labs';
 
 function App() {
   return (
@@ -37,6 +38,7 @@ function App() {
               <Route path="/review/sample/:name" element={<SampleResult />} />
               <Route path="/review/live" element={<ReviewLive />} />
               <Route path="/review/report" element={<WeeklyReportPage />} />
+              <Route path="/labs" element={<Labs />} />
               <Route path="/train" element={<Programs />} />
               <Route path="/train/plan" element={<Plan />} />
               <Route path="/train/library" element={<Library />} />

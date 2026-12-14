@@ -26,12 +26,23 @@ from pathlib import Path
 import pandas as pd
 
 Z95 = 1.959963984540054  # two-sided normal quantile for 95% coverage
+# Canonical run: work/form_model, expanded stage-2 coverage, side views accepted
+# for push-up only. These counts are asserted so a silent model drift fails.
 EXPECTED = {
     "lat_pulldown": {"tp": 10, "fn": 1, "fp": 1, "tn": 5},
     "barbell_biceps_curl": {"tp": 8, "fn": 3, "fp": 3, "tn": 23},
+    "deadlift": {"tp": 0, "fn": 1, "fp": 1, "tn": 10},
+    "pull_up": {"tp": 1, "fn": 0, "fp": 9, "tn": 37},
+    "push_up": {"tp": 4, "fn": 0, "fp": 2, "tn": 26},
+    "squat": {"tp": 2, "fn": 6, "fp": 2, "tn": 21},
+    "bench_press": {"tp": 0, "fn": 0, "fp": 1, "tn": 15},
+    "hammer_curl": {"tp": 0, "fn": 1, "fp": 12, "tn": 24},
+    "shoulder_press": {"tp": 10, "fn": 5, "fp": 9, "tn": 7},
 }
 HEADLINE = ["lat_pulldown", "barbell_biceps_curl"]
-COUNT_ONLY = ["deadlift", "pull_up"]
+COUNT_ONLY = ["deadlift", "pull_up", "push_up", "squat",
+              "bench_press", "hammer_curl", "shoulder_press"]
+ALL = HEADLINE + COUNT_ONLY
 
 
 def wilson(x: int, n: int, z: float = Z95) -> tuple[float, float]:
@@ -76,6 +87,9 @@ def metrics(path: Path) -> dict:
     fn = int((fault & ~flagged).sum())
     fp = int((held & flagged).sum())
     tn = int((held & ~flagged).sum())
+    ctrl = df["set"].eq("bad_control")
+    control_flagged = int((ctrl & flagged).sum())
+    control_total = int(ctrl.sum())
 
     precision = tp / (tp + fp) if (tp + fp) else float("nan")
     recall = tp / (tp + fn) if (tp + fn) else float("nan")
@@ -83,6 +97,7 @@ def metrics(path: Path) -> dict:
     return {
         "path": path,
         "tp": tp, "fn": fn, "fp": fp, "tn": tn,
+        "control_flagged": control_flagged, "control_total": control_total,
         "precision": precision, "recall": recall, "f1": f1,
     }
 
@@ -91,6 +106,22 @@ def score_path(form_model_dir: Path, exercise: str) -> Path:
     direct = form_model_dir / exercise / "rep_scores.csv"
     nested = form_model_dir / exercise / exercise / "rep_scores.csv"
     return direct if direct.exists() else nested
+
+
+def coverage(path: Path) -> dict:
+    """How many videos and repetitions each set contributed to this exercise."""
+    df = pd.read_csv(path)
+    s = df["set"]
+    good = s.isin(["good_train", "good_heldout"])
+    return {
+        "good_videos": int(df.loc[good, "video_id"].nunique()),
+        "good_reps": int(good.sum()),
+        "train_reps": int(s.eq("good_train").sum()),
+        "held_reps": int(s.eq("good_heldout").sum()),
+        "fault_reps": int(s.eq("bad_fault").sum()),
+        "control_reps": int(s.eq("bad_control").sum()),
+        "unlab_reps": int(s.eq("bad_unlabeled").sum()),
+    }
 
 
 def main() -> None:
@@ -103,11 +134,13 @@ def main() -> None:
     args = ap.parse_args()
 
     loaded = {}
-    for ex in HEADLINE + COUNT_ONLY:
+    cover = {}
+    for ex in ALL:
         p = score_path(args.form_model_dir, ex)
         if not p.exists():
             raise SystemExit(f"STOP: missing validated score file for {ex}: {p}")
         loaded[ex] = metrics(p)
+        cover[ex] = coverage(p)
 
     for ex, want in EXPECTED.items():
         got = {k: loaded[ex][k] for k in ("tp", "fn", "fp", "tn")}
@@ -131,6 +164,26 @@ def main() -> None:
         "Counts are shown next to every rate. Precision and recall have 95% ",
         "Wilson intervals. F1 intervals are Wilson-style intervals on ",
         "`2TP/(2TP+FP+FN)`; macro F1 has no single binomial denominator.",
+        "",
+        "This is the canonical expanded run. Every scored stage-2 clip is used,",
+        "and the viewpoint gate accepts side views for push-up only. Bench",
+        "press, hammer curl and shoulder press became measurable for the first",
+        "time when their missing clips were scored.",
+        "",
+        "## Coverage",
+        "",
+        "| Exercise | Good videos | Good reps (train / held) | Fault reps | Control reps | Unlabelled |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+
+    for ex in ALL:
+        c = cover[ex]
+        lines.append(
+            f"| {ex} | {c['good_videos']} | {c['good_reps']} "
+            f"({c['train_reps']} / {c['held_reps']}) | {c['fault_reps']} | "
+            f"{c['control_reps']} | {c['unlab_reps']} |")
+
+    lines += [
         "",
         "## Headline exercises",
         "",
@@ -190,16 +243,21 @@ def main() -> None:
         "",
         "## Counts only: exercises not used for the headline rates",
         "",
-        "No rate or percentage is reported for these exercises.",
+        "No rate or percentage is reported for these exercises. Bench press has",
+        "no labelled fault repetitions, so detection is undefined; its control",
+        "flags are the only evidence. Hammer curl and shoulder press are now",
+        "measured on enough held-out good repetitions to show they fail as",
+        "general-purpose detectors, and the app marks them experimental.",
         "",
-        "| Exercise | TP | FN | FP | TN |",
-        "|---|---:|---:|---:|---:|",
+        "| Exercise | TP | FN | FP | TN | Control flagged |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
 
     for ex in COUNT_ONLY:
         m = loaded[ex]
         lines.append(
-            f"| {ex} | {m['tp']} | {m['fn']} | {m['fp']} | {m['tn']} |")
+            f"| {ex} | {m['tp']} | {m['fn']} | {m['fp']} | {m['tn']} | "
+            f"{m['control_flagged']}/{m['control_total']} |")
         for metric, x, n in (
             ("TP_count", m["tp"], m["tp"] + m["fn"]),
             ("FN_count", m["fn"], m["tp"] + m["fn"]),
@@ -210,6 +268,11 @@ def main() -> None:
                 "exercise": ex, "metric": metric, "count": x, "trials": n,
                 "value": "", "ci_low": "", "ci_high": "", "interval": "count only",
             })
+        rows.append({
+            "exercise": ex, "metric": "control_flagged", "count": m["control_flagged"],
+            "trials": m["control_total"], "value": "", "ci_low": "", "ci_high": "",
+            "interval": "count only",
+        })
 
     for metric, value, x, n, kind in (
         ("micro_precision", micro_precision, pooled["tp"],

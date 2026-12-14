@@ -29,36 +29,48 @@ from scratch.
 
 ## Results for the nine exercises
 
-Mahalanobis model, threshold calibrated to flag 5% of training repetitions.
+Canonical run: `work/form_model`, Mahalanobis model, threshold calibrated to
+flag 5% of training repetitions. Every scored stage-2 clip is used; the
+viewpoint gate accepts side views for push-up only.
 
-| Exercise | Good reps (train/held) | Fault reps | Detection | Control flags | Status |
-|---|---:|---:|---:|---:|---|
-| Barbell biceps curl | 96 / 26 | 11 | **8/11** | n/a | Headline, underpowered (p = 0.266, corrected p = 0.531) |
-| Bench press | 15 / 3 | 0 | n/a | 5/10 | No faults to evaluate; study-only pool |
-| Deadlift | 30 / 11 | 1 | 0/1 | 1/3 | Too few faults for a percentage claim |
-| Hammer curl | 15 / 2 | 1 | 1/1 | n/a | One fault; study-only pool |
-| Lat pulldown | 53 / 6 | 11 | **10/11** | 3/6 | Headline (p = 0.023, corrected p = 0.046) |
-| Pull up | 164 / 46 | 1 | 1/1 | 6/12 | Too few faults for a percentage claim |
-| Push up | 145 / 24 | 4 | 4/4 | n/a | Held-out FPR 54.2%, not usable |
-| Shoulder press | 17 / 13 | 15 | 15/15 | 4/4 | FPR 53.8%, control flags 100%; confounded |
-| Squat | 90 / 23 | 8 | 2/8 | n/a | Weak; study pool |
+| Exercise | Good reps (train/held) | Fault reps | Detection | Control flags | Held-out good FPR | Status |
+|---|---:|---:|---:|---:|---:|---|
+| Barbell biceps curl | 96 / 26 | 11 | **8/11** | n/a | 3/26 | Headline, underpowered (p = 0.083, corrected p = 0.167) |
+| Bench press | 66 / 16 | 0 | n/a | 0/10 | 1/16 | No faults to evaluate; experimental |
+| Deadlift | 30 / 11 | 1 | 0/1 | 1/3 | 1/11 | Too few faults for a percentage claim |
+| Hammer curl | 94 / 36 | 1 | 0/1 | n/a | 12/36 | Held-out false alarms too high; experimental |
+| Lat pulldown | 53 / 6 | 11 | **10/11** | 3/6 | 1/6 | Headline (p = 0.004, corrected p = 0.009) |
+| Pull up | 164 / 46 | 1 | 1/1 | 6/12 | 9/46 | Too few faults for a percentage claim |
+| Push up | 267 / 28 | 4 | 4/4 | 0/1 | 2/28 | Usable after coverage fix |
+| Shoulder press | 83 / 16 | 15 | 10/15 | 4/4 | 9/16 | Held-out false alarms and controls too high; experimental |
+| Squat | 90 / 23 | 8 | 2/8 | n/a | 2/23 | Weak separation; counts only |
 
 Only lat pulldown and barbell biceps curl have enough labelled faults for the
-headline comparison. Six exercises use the full processed pool; bench press,
-hammer curl and shoulder press use the smaller study-only metrics because the
-full pool left them with 1, 8 and 10 reps after gates. Those three are reported
-as low-sample and are not used for statistical claims.
+headline comparison. Counts are shown next to every rate, and no percentage is
+reported for deadlift or pull up. Bench press has no fault repetitions, so its
+detection is undefined. Hammer curl and shoulder press became measurable only
+after the missing stage-2 clips were scored, and both then failed on held-out
+good repetitions; the app marks those three movements as experimental. The
+pooled control floor is **14/36 (39%)**; the two-sided Fisher tests compare each
+exercise's faults against that pooled set, with a Bonferroni correction for two
+comparisons.
 
-## Expanded-video sensitivity runs
+## Earlier sensitivity runs
 
-All 682 local videos for the nine exercises were reprocessed from
-`E:\archive\verified_data\verified_data`, plus the study pool. These runs are
-**secondary sensitivity analyses**; the validated headline above is unchanged.
+These runs predate the canonical expanded run and are kept as evidence, not as
+alternatives. All 682 local videos for the nine exercises were reprocessed from
+`E:\archive\verified_data\verified_data`.
 
 | Run | Gates | Good videos per exercise | Finding |
 |---|---|---|---|
 | `work/form_model_9_expanded/` | Strict `frontality 0.30–1.40` | curl 69, bench 44, deadlift 21, hammer 50, lat 31, pull up 43, push up 26, shoulder 27, squat 57 | Three exercises remain below 30 because of viewpoint and missing-feature gates. |
 | `work/form_model_9_wide/` | Wide `frontality 0.05–1.60`, unrecorded frontality accepted; shoulder press uses a reduced feature set without trunk/shoulder columns | curl 86, bench 55, deadlift 31, hammer 58, lat 48, pull up 49, push up 57, shoulder 36, squat 72 | Every exercise reaches at least 30 videos, but detection gets worse: curl 9/16 and lat pulldown 9/15. More videos did not beat viewpoint quality. |
+
+A later ablation widened the gate to `0.00` for squat, deadlift and push-up on
+the expanded data. It helped only push-up (held-out false alarms 13/24 → 2/28,
+detection 4/4) and cost squat (2/8 → 0/10) and deadlift (AUC 0.909 → 0.765), so
+side views are accepted for push-up only. Full table:
+`work/eval_metrics/view_gate_ablation.md`.
 
 The exact video lists and train/held-out splits are in
 `work/form_model_9_wide/VIDEO_COUNTS.md`. Shoulder press is the only exercise
@@ -71,10 +83,12 @@ is not part of the nine-exercise form study.
 
 ## Honest limitations
 
-Pooled not-measurable controls were flagged in **10/21** cases (~48%). This
+Pooled not-measurable controls were flagged in **14/36** cases (~39%). This
 camera/source floor is a measured limitation that bounds every detection
-claim. Held-out good FPR for lat pulldown is 16.7% (AUC 0.848); for curl it is
-11.5% (AUC 0.941).
+claim. Held-out good false alarms: lat pulldown 1/6 (AUC 0.848), curl 3/26
+(AUC 0.941), push-up 2/28 (AUC 0.929), squat 2/23 (AUC 0.603). Hammer curl
+(12/36) and shoulder press (9/16, with all 4 controls flagged) fail on held-out
+good repetitions and are marked experimental in the app.
 
 **Detection is validated; attribution is not.** All 10 flagged lat-pulldown
 trunk-lean faults were caught via flexion, extension, tempo or velocity; none
@@ -102,9 +116,13 @@ cost. This comparison uses no expert ratings.
 ## Level 2 metrics
 
 `work/eval_metrics/level2.csv` and `level2.md` are computed from the saved
-validated scores only. Lat pulldown is **10/11** faults with **1/6** held-good
-false alarms; curl is **8/11** faults. No percentage is reported for deadlift
-or pull up. These outputs are read-only with respect to `work/form_model`.
+canonical scores only. Lat pulldown is **10/11** faults with **1/6** held-good
+false alarms; curl is **8/11** faults. The file also reports per-movement
+coverage and confusion counts for all nine exercises: push-up **4/4** faults
+with **2/28** held-good false alarms, squat **2/8** with **2/23**, bench press
+no faults with **1/16**, hammer curl **0/1** with **12/36**, shoulder press
+**10/15** with **9/16**. No percentage is reported for deadlift or pull up.
+These outputs are read-only with respect to `work/form_model`.
 
 ## Level 1 pose benchmark
 
@@ -121,31 +139,52 @@ rebuilds the validated headline model exactly (max score difference `4e-15`),
 so Level 4 ratings join to the same Level 2 outcomes as the reported lat
 **10/11** and curl **8/11** results. The package contains 21 items: 16 TP, 4
 FN and 1 TN; no FP item had a source video available. Feedback sources are 18
-Qwen texts and 3 deterministic fallbacks. Two independent rater sheets are
-ready; no rater scores have been analysed yet.
+Qwen texts and 3 deterministic fallbacks. Two independent rater sheets were
+returned; the binary verdict analysis is in
+`work/eval_metrics/binary_verdict_analysis.md`.
 
 `work/rating_round_wide/` rates the **wide secondary model** and is kept only as
 a backup. It must not be sent to the raters: its ratings would join to a
 different Level 2 outcome set from the validated headline result.
 
-## Validated run settings
+## Canonical run settings
 
 `--good-root <project-root> --bad-root bad_run
 --manifest data/recorded/validation_manifest.csv
 --train-frac 0.8 --seed 42 --target-fpr 0.05
---min-conf 0.55 --min-frontality 0.30 --max-frontality 1.40`
+--min-conf 0.55 --min-frontality 0.30 --max-frontality 1.40
+--view-gate per_exercise`
 
-For the three low-sample exercises the study metrics folder was used as the
-good root with `--min-reps 15`. Bad repetitions are evaluation-only.
+`per_exercise` keeps `0.30-1.40` for eight movements and accepts `0.00-1.40`
+for push-up. Bad repetitions are evaluation-only. The old study-pool
+`--min-reps 15` override is no longer needed because every movement now has
+enough good repetitions after gating.
 
-The expanded runs add `--min-frontality 0.05 --max-frontality 1.60
---allow-missing-frontality`; shoulder press in the wide run also uses
-`--feature-set no_trunk`. Those flags are not part of the validated headline
+The historical `form_model_9_expanded` and `form_model_9_wide` runs used
+strict and wide uniform gates respectively; they are evidence, not the shipped
 setting.
+
+## Live camera demo
+
+The web app in `webapp/` includes a live screen at `/review/live`. The browser
+captures JPEG frames and sends them over a WebSocket to the same FastAPI
+service, which runs the packaged YOLO pose model and the validated repetition
+tracker from `code/live_pipeline.py`. The browser only draws the returned 17
+keypoints; no pose estimation or form model runs in the browser. Live frames
+are processed in memory and are not written to disk.
+
+Rep counts come from the validated tracker. A live rep gets a form verdict only
+from the validated one-class detector, and is marked "not scored" when it fails
+a quality gate; where no detector exists the page reports the count only. If the
+pose stack or weights are missing, the page says the live service is unavailable
+and shows no skeleton rather than a mock. The path was tested on CPU; a CUDA host
+using `webapp/backend/requirements-live.txt` is recommended.
 
 ## Repository layout
 
 - `code/` — pipeline and experiment scripts, technique reference JSON.
+- `work/form_model/` — canonical expanded run, loaded by the live service.
+- `work/eval_metrics/view_gate_ablation.md` — held-out evidence for the per-exercise viewpoint gate.
 - `work/form_model_9/` — validated primary reports and scores for all nine exercises.
 - `work/form_model_9_validated/` — local-only backup of that validated run.
 - `work/form_model_9_expanded/` — strict-gate rerun on all 682 local videos.

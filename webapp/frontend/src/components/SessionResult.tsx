@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { Info, ShieldCheck, TriangleAlert, Video } from 'lucide-react';
-import { Caption, CropMarks, RegCross, Sticker } from './Bits';
+import { Caption, Sticker } from './Bits';
 import { ProvenanceLine } from './Provenance';
+import { RepPoseCompare } from './RepPoseCompare';
 import { STATUS_META, StatusMarker } from './StatusMarker';
 import { formatClock, formatDuration, formatStamp } from '../lib/format';
 import type { ApiJob, ApiMetric, ApiSession } from '../lib/api';
+import { exerciseByPipelineId } from '../lib/exercises';
 
 function basename(path: string): string {
   if (!path) return '—';
@@ -18,6 +20,12 @@ function number(value: unknown, digits = 2): string {
   }
   if (typeof value === 'string' && value.trim()) return value;
   return '—';
+}
+
+function objectNumber(value: unknown, key: string): number | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const inner = (value as Record<string, unknown>)[key];
+  return typeof inner === 'number' && Number.isFinite(inner) ? inner : null;
 }
 
 function MetricRow({ metric }: { metric: ApiMetric }) {
@@ -42,30 +50,85 @@ export function SessionResult({
   actions?: ReactNode;
 }) {
   const counts = session.counts;
+  const previewUrl = job?.processedUrl ?? job?.clipUrl ?? null;
+  const processed = Boolean(job?.processedUrl);
+  const exercise = exerciseByPipelineId(session.exercise);
 
   return (
     <div className="flex flex-col gap-4">
       {/* Header ----------------------------------------------------------- */}
-      <section className="grain relative overflow-hidden rounded-tile border border-hair bg-surface p-5 sm:p-6">
-        <CropMarks />
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Sticker tone="accent">{session.mode === 'replay' ? 'REPLAY' : 'GPU RESULT'}</Sticker>
-              {session.countsOnly ? <Sticker tone="muted">COUNTS ONLY</Sticker> : null}
-              <Sticker tone="muted">{formatStamp(session.capturedAt)}</Sticker>
-            </div>
-            <h1 className="display-mid mt-3 text-2xl sm:text-3xl">{session.title}</h1>
-            <p className="mt-2 max-w-[62ch] text-[15px] leading-relaxed text-muted">{session.summary}</p>
-            <p className="label mt-2 text-muted">
-              {session.reps.length} REP{ session.reps.length === 1 ? '' : 'S' } · {formatDuration(session.durationMs)} ·{' '}
-              {session.engine || 'Pipeline session'}
-            </p>
-          </div>
-          <RegCross className="mt-1 shrink-0 text-accentink" />
+      <section className="rounded-tile border border-hair bg-surface p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`label rounded-full px-2.5 py-1 ${
+              session.mode === 'replay'
+                ? 'border border-warn/50 text-warn'
+                : 'bg-accent text-onaccent'
+            }`}
+          >
+            {session.mode === 'replay' ? 'REPLAY' : 'GPU RESULT'}
+          </span>
+          {session.countsOnly ? (
+            <span className="label rounded-full border border-hair px-2.5 py-1 text-muted">
+              COUNTS ONLY
+            </span>
+          ) : null}
+          {exercise?.experimental ? (
+            <span className="label rounded-full border border-warn/50 px-2.5 py-1 text-warn">
+              EXPERIMENTAL
+            </span>
+          ) : null}
+          <span className="label text-muted">{formatStamp(session.capturedAt)}</span>
         </div>
-        {actions ? <div className="relative mt-4 flex flex-wrap gap-2.5">{actions}</div> : null}
+        <h1 className="display-mid mt-3 text-2xl sm:text-3xl">{session.title}</h1>
+        <p className="mt-2 max-w-[62ch] text-[14px] leading-relaxed text-muted sm:text-[15px]">
+          {session.summary}
+        </p>
+        {exercise?.experimental ? (
+          <p className="mt-2 rounded-ctl border border-warn/40 px-3 py-2 text-[13px] leading-snug text-warn">
+            <span className="label">EXPERIMENTAL · </span>
+            {exercise.caveat} Treat this verdict as a demonstration, not a validated result.
+          </p>
+        ) : null}
+        <p className="label mt-2 text-muted">
+          {session.reps.length} REP{ session.reps.length === 1 ? '' : 'S' } · {formatDuration(session.durationMs)} ·{' '}
+          {session.engine || 'Pipeline session'}
+        </p>
+        {actions ? <div className="mt-4 flex flex-wrap gap-2.5">{actions}</div> : null}
       </section>
+
+      {/* Processed / uploaded clip preview -------------------------------- */}
+      {previewUrl ? (
+        <section className="rounded-tile border border-hair bg-surface p-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="label flex items-center gap-2 text-ink">
+              <Video size={14} strokeWidth={1.9} aria-hidden="true" />
+              {processed ? 'WHAT THE SERVICE PRODUCED' : 'WHAT THE SERVICE ANALYSED'}
+            </p>
+            <span className="label ml-auto max-w-full truncate text-muted">
+              {processed
+                ? `PROCESSED PREVIEW · FACE ${job?.faceMask ? 'MASKED' : 'VISIBLE'} · SKELETON OVERLAY`
+                : `UPLOADED CLIP · ${basename(session.source)}`}
+            </span>
+          </div>
+          <video
+            src={previewUrl}
+            controls
+            playsInline
+            preload="metadata"
+            className="mt-3 max-h-[420px] w-full rounded-ctl border border-hair bg-bg object-contain"
+          />
+          <p className="mt-2 text-[13px] leading-snug text-muted">
+            {processed
+              ? `This is the processed preview. ${
+                  job?.faceMask
+                    ? 'The face is pixelated to protect privacy, and '
+                    : 'Face masking was turned off for this upload, and '
+                }the detected skeleton is drawn over the body on every frame. It is rendered from the same frames the worker scored; the per-rep rows below show the verdict and the measurements behind it.`
+              : 'This is the clip the worker decoded. Pose was estimated frame by frame, reps were cut into windows, and each scored window was compared with the validated reference for this movement. The per-rep rows below show the verdict and the measurements behind it.'}
+          </p>
+        </section>
+      ) : null}
 
       {/* Replay / provenance disclosure ----------------------------------- */}
       {session.replayNote ? (
@@ -82,13 +145,14 @@ export function SessionResult({
       {/* Counts ----------------------------------------------------------- */}
       <section className="grid grid-cols-2 gap-px overflow-hidden rounded-tile border border-hair bg-hair lg:grid-cols-4">
         {[
-          { key: 'total', label: 'REPS IN SESSION', value: counts.total },
-          { key: 'matched', label: 'MATCHED REFERENCE', value: counts.matched },
-          { key: 'flagged', label: 'FLAGGED FOR REVIEW', value: counts.flagged },
-          { key: 'notScored', label: 'NOT SCORED', value: counts.notScored },
+          { key: 'total', label: 'REPS IN SESSION', value: counts.total, tone: 'text-ink', bar: 'bg-ink' },
+          { key: 'matched', label: 'MATCHED REFERENCE', value: counts.matched, tone: 'text-good', bar: 'bg-good' },
+          { key: 'flagged', label: 'FLAGGED FOR REVIEW', value: counts.flagged, tone: 'text-warn', bar: 'bg-warn' },
+          { key: 'notScored', label: 'NOT SCORED', value: counts.notScored, tone: 'text-muted', bar: 'bg-muted' },
         ].map((tile) => (
           <div key={tile.key} className="bg-surface p-4">
-            <p className="display text-[40px] leading-none tnum">{tile.value}</p>
+            <span aria-hidden="true" className={`mb-3 block h-1 w-6 rounded-full ${tile.bar}`} />
+            <p className={`display text-[36px] leading-none tnum ${tile.tone}`}>{tile.value}</p>
             <p className="label mt-2 text-muted">{tile.label}</p>
           </div>
         ))}
@@ -161,6 +225,8 @@ export function SessionResult({
                     <p className="label mt-3 text-muted">NO FEEDBACK WAS PRODUCED FOR THIS REP.</p>
                   ) : null}
 
+                  <RepPoseCompare rep={rep} />
+
                   {rep.metrics.length > 0 ? (
                     <details className="mt-3">
                       <summary className="label cursor-pointer text-muted hover:text-ink">
@@ -231,6 +297,20 @@ export function SessionResult({
                 <div className="flex items-baseline justify-between gap-2">
                   <dt className="label text-muted">WALL TIME</dt>
                   <dd className="mono text-[13px] tnum">{number(session.timings.wall_seconds, 1)} s</dd>
+                </div>
+              ) : null}
+              {typeof session.timings.processed_fps === 'number' ? (
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="label text-muted">PROCESSED FPS</dt>
+                  <dd className="mono text-[13px] tnum">{number(session.timings.processed_fps, 1)}</dd>
+                </div>
+              ) : null}
+              {objectNumber(session.timings.pose_ms, 'median') !== null ? (
+                <div className="flex items-baseline justify-between gap-2">
+                  <dt className="label text-muted">POSE PER FRAME</dt>
+                  <dd className="mono text-[13px] tnum">
+                    {number(objectNumber(session.timings.pose_ms, 'median'), 1)} ms
+                  </dd>
                 </div>
               ) : null}
             </dl>

@@ -89,6 +89,8 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 
+import thesis_common as tc
+
 # --------------------------------------------------------------------------
 # Features
 # --------------------------------------------------------------------------
@@ -829,11 +831,16 @@ def run_exercise(exercise: str, good_all: pd.DataFrame, bad_all: pd.DataFrame,
         else pd.DataFrame(columns=good.columns)
 
     allow_missing_front = getattr(args, "allow_missing_frontality", False)
-    good, gates_good = apply_gates(good, args.min_conf,
-                                   args.min_frontality, args.max_frontality,
+    if getattr(args, "view_gate", "per_exercise") == "uniform":
+        min_front, max_front = args.min_frontality, args.max_frontality
+    else:
+        min_front, max_front = tc.frontality_bounds(
+            exercise, (args.min_frontality, args.max_frontality))
+    print(f"  viewpoint gate: frontality in [{min_front:g}, {max_front:g}]"
+          + (" (side view allowed)" if min_front < args.min_frontality else ""))
+    good, gates_good = apply_gates(good, args.min_conf, min_front, max_front,
                                    allow_missing_front)
-    bad, gates_bad = apply_gates(bad, args.min_conf,
-                                 args.min_frontality, args.max_frontality,
+    bad, gates_bad = apply_gates(bad, args.min_conf, min_front, max_front,
                                  allow_missing_front) \
         if not bad.empty else (bad, {"_before": 0, "_kept": 0})
 
@@ -1009,6 +1016,11 @@ def main() -> None:
     ap.add_argument("--min-conf", type=float, default=0.55)
     ap.add_argument("--min-frontality", type=float, default=0.30)
     ap.add_argument("--max-frontality", type=float, default=1.40)
+    ap.add_argument("--view-gate", choices=("per_exercise", "uniform"),
+                    default="per_exercise",
+                    help="per_exercise accepts side views for squat, deadlift "
+                         "and push-up (the diagnostic view for those lifts); "
+                         "uniform applies one band to every movement")
     ap.add_argument("--allow-missing-frontality", action="store_true",
                     help="treat unrecorded frontality as pass, not as a bad viewpoint")
     ap.add_argument("--feature-set", choices=("full", "no_trunk"), default="full",

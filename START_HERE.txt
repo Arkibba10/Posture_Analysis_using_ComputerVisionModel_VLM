@@ -1,0 +1,107 @@
+G12 - Video Form Review: how to open it
+=======================================
+
+You do NOT open index.html. The app is a small local web service, so it has to
+be started, then viewed in a browser.
+
+Windows (easiest)
+-----------------
+1. Extract this whole zip to a normal folder (not inside the zip preview).
+2. Double-click  start.cmd
+3. Wait a few seconds. Your browser opens at http://127.0.0.1:8000/
+   If it does not open automatically, go to http://127.0.0.1:8000/
+4. Keep the black window open while you use the app. Close it to stop.
+
+The first run needs Python 3.11+ and installs a few packages. If Python is
+missing, install it from https://www.python.org/downloads/ and tick
+"Add python.exe to PATH".
+
+Real mode (analyse each upload on this PC's NVIDIA GPU)
+-------------------------------------------------------
+Double-click  start-real.cmd  instead of start.cmd. It runs the validated pose
+model, the form detector and the local Qwen2-VL coach on the GPU, so every
+upload is really analysed and its feedback is unique to that clip. It needs a
+CUDA build of PyTorch and the live stack; if they are missing, the window says
+exactly what to install. The coach model downloads once on first use.
+
+start.cmd stays in replay mode: it never analyses a video and always returns a
+recorded session, which is useful for reviewing the interface without a GPU.
+
+Check it on your iPhone (same Wi-Fi)
+------------------------------------
+The iPhone only gives a web page the camera on HTTPS with a certificate it
+trusts. start-phone.cmd does that: it serves HTTPS and generates a small local
+certificate authority (CA) under certs/ on first run.
+
+1. Connect the iPhone to the same Wi-Fi/router as this PC.
+2. Double-click  start-phone.cmd  instead of start.cmd.
+3. The black window prints an address like:
+      On your phone (same Wi-Fi): https://192.168.0.109:8000/
+4. On the iPhone, open that exact https:// address. If Safari warns that the
+   certificate is not trusted, tap Show Details > visit this website.
+5. Install the one-time certificate. On the iPhone open:
+      https://<the-same-ip>:8000/local-ca.crt
+   Then: Settings > Profile Downloaded > Install (enter passcode), and go to
+   Settings > General > About > Certificate Trust Settings and turn on full
+   trust for "FORMA local CA".
+6. Reload the app address. The camera page now asks for permission.
+7. Allow Python through Windows Firewall if Windows asks. If the iPhone still
+   cannot connect, run this once in an Administrator prompt:
+      netsh advfirewall firewall add rule name="FORMA 8000" dir=in action=allow protocol=TCP localport=8000
+
+Phone notes:
+- Uploading a recorded video also works, no certificate needed for that.
+- Do not use "localhost" on the phone: localhost means the phone itself.
+- The generated private keys stay in certs/ on this PC and are never shared.
+  If the PC's LAN address changes, delete the certs/ folder and start again so
+  the certificate covers the new address.
+
+Manual start (any OS)
+---------------------
+    cd webapp/backend
+    python -m pip install -r requirements.txt
+    python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+Then open http://127.0.0.1:8000/ in a browser.
+
+What you will see
+-----------------
+This package starts in replay mode: it returns a recorded session so the
+interface can be reviewed without a GPU. Your uploaded clip is deleted and is
+never analysed. Real analysis runs on a GPU host (see webapp/README.md).
+
+Live camera
+-----------
+The camera screen at /review/live streams JPEG frames to this app's own pose
+service, which returns a skeleton and a rep count. The pose model runs on the
+service, not in the browser.
+
+This needs the vision stack and the pose weights on the machine running the
+app. The package includes code/yolo11n-pose.pt and
+webapp/backend/requirements-live.txt. Install them once on the GPU host:
+
+    cd webapp/backend
+    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+    pip install -r requirements-live.txt
+
+Then open /review/live. On CPU it works but is several times slower. Set
+AGON_LIVE_DEVICE=0 (or cuda:0) to use the GPU.
+
+If the pose service cannot start, the page says "live pose unavailable", gives
+the reason, and draws no skeleton. It does not fake one. Upload and blind
+review keep working. Live frames are analysed in memory and are not stored by
+this build.
+
+If something fails
+------------------
+- "Python was not found": install Python 3.11+ and enable "Add to PATH".
+- Blank page: you opened a file directly. Use start.cmd instead.
+- Port already in use: set FORMA_PORT=8010 before running start.cmd, then open
+  http://127.0.0.1:8010/
+- Phone cannot connect: check both are on the same Wi-Fi, use start-phone.cmd,
+  and allow Python through Windows Firewall (see above). Some public/guest
+  networks block phone-to-PC traffic.
+
+Contents: webapp/ (app), work/ (runtime data + reports), rater_pack/ (blind
+rater material only), code/ (analysis + live pipeline + pose weights),
+README.txt.

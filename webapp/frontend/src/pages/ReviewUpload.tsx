@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, FileVideo, Loader2, ShieldCheck, Upload, X } from 'lucide-react';
-import { Caption, RegCross, Sticker } from '../components/Bits';
+import { Caption, RegCross } from '../components/Bits';
 import { ExercisePicker } from '../components/ExercisePicker';
-import { PrototypeNote } from '../components/PrototypeNote';
 import { SkeletonFigure } from '../components/SkeletonFigure';
 import { POSES, type ExerciseId } from '../lib/poses';
 import { EXERCISES, exerciseById } from '../lib/exercises';
@@ -123,26 +122,35 @@ export default function ReviewUpload() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          to="/review"
-          className="inline-flex min-h-11 items-center gap-2 rounded-ctl border border-hair px-3 text-[14px] font-semibold text-ink transition-colors hover:border-accentink"
-        >
-          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-          Form Review
-        </Link>
-        <Sticker tone="accent">UPLOAD · GPU SERVICE</Sticker>
-        {health ? (
-          <Sticker tone="muted">{health.mode === 'replay' ? 'REPLAY MODE' : 'REAL MODE'}</Sticker>
-        ) : null}
-      </div>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/review"
+            className="inline-flex min-h-10 items-center gap-2 rounded-ctl border border-hair px-3 text-[14px] font-semibold text-ink transition-colors hover:border-accentink"
+          >
+            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+            Form review
+          </Link>
+          {health ? (
+            <span
+              className={`label rounded-full px-2.5 py-1 ${
+                health.mode === 'real'
+                  ? 'bg-accent text-onaccent'
+                  : 'border border-warn/50 text-warn'
+              }`}
+            >
+              {health.mode === 'real' ? 'REAL MODE' : 'REPLAY MODE'}
+            </span>
+          ) : null}
+        </div>
 
-      <header className="relative">
-        <h1 className="display text-[clamp(2.2rem,9vw,4.2rem)]">
-          Upload <span className="outline-type">a video</span>
-        </h1>
-        <PrototypeNote className="mt-4" />
-      </header>
+        <h1 className="display mt-1 text-[clamp(2rem,7vw,3.2rem)]">Upload a video</h1>
+        <p className="max-w-[60ch] text-[14px] leading-relaxed text-muted sm:text-[15px]">
+          Pick one of the supported movements and a clip. The service estimates pose, compares each
+          rep with the validated reference, and returns the verdicts with feedback.
+        </p>
+        <p className="label text-muted">2D POSE ONLY · NOT MEDICAL ADVICE</p>
+      </div>
 
       {health?.mode === 'replay' ? (
         <section className="rounded-tile border border-accentink/60 bg-raised p-4">
@@ -179,9 +187,17 @@ export default function ReviewUpload() {
             />
           </div>
           {selected ? (
-            <p className="label mt-3 text-muted">
-              SELECTED · {selected.name.toUpperCase()} · {selected.view === 'side' ? 'SIDE' : 'FRONT'} VIEW
-            </p>
+            <>
+              <p className="label mt-3 text-muted">
+                SELECTED · {selected.name.toUpperCase()} · {selected.view === 'side' ? 'SIDE' : 'FRONT'} VIEW
+              </p>
+              {selected.experimental ? (
+                <p className="mt-2 rounded-ctl border border-warn/40 px-3 py-2 text-[12px] leading-snug text-warn">
+                  <span className="label">EXPERIMENTAL · </span>
+                  {selected.caveat}
+                </p>
+              ) : null}
+            </>
           ) : (
             <p className="label mt-3 text-muted">NOTHING SELECTED YET</p>
           )}
@@ -333,12 +349,13 @@ export default function ReviewUpload() {
             </span>
             <div className="min-w-0 flex-1">
               <p id="mask-label" className="text-[15px] font-semibold">
-                Mask the face in model frames
+                Mask the face in model frames and the preview
               </p>
               <p className="mt-1 mono text-[12px] leading-snug text-ink">{PRIVACY_LINE}</p>
               <p className="mt-1 text-[13px] leading-snug text-muted">
-                When masking is on, the pipeline blanks the face in the frames sent to the vision
-                model. The uploaded clip itself is kept for processing and is not rewritten.
+                When masking is on, the pipeline pixelates the face in the frames sent to the vision
+                model and in the processed preview shown with the skeleton. The uploaded clip itself
+                is kept unchanged for processing.
               </p>
             </div>
             <button

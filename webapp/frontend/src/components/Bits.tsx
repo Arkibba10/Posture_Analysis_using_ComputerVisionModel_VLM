@@ -32,38 +32,23 @@ export function Caption({ children, className = '' }: { children: ReactNode; cla
   return <p className={`label text-muted ${className}`}>{children}</p>;
 }
 
-/** Print-style crop marks in the corners of a tile. */
-export function CropMarks({ className = '' }: { className?: string }) {
-  const mark = 'absolute h-3 w-3 text-accentink/70';
-  return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-2 ${className}`}>
-      <span className={`${mark} left-0 top-0 border-l border-t border-current`} />
-      <span className={`${mark} right-0 top-0 border-r border-t border-current`} />
-      <span className={`${mark} bottom-0 left-0 border-b border-l border-current`} />
-      <span className={`${mark} bottom-0 right-0 border-b border-r border-current`} />
-    </div>
-  );
+/** Retired print decoration. Kept as a no-op for existing call sites. */
+export function CropMarks(_props: { className?: string }) {
+  return null;
 }
 
-/** Registration cross — the tiny print-shop plus sign. */
-export function RegCross({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className={`h-3 w-3 ${className}`}>
-      <path d="M8 1v14M1 8h14" stroke="currentColor" strokeWidth="1" />
-      <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1" />
-    </svg>
-  );
+/** Retired registration mark. Kept as a no-op for existing call sites. */
+export function RegCross(_props: { className?: string }) {
+  return null;
 }
 
-/** Section divider: mono label, hairline, tiny 17-keypoint glyph. */
+/** Section divider: mono label and a single hairline. */
 export function SectionDivider({ label, hint }: { label: string; hint?: string }) {
   return (
     <div className="flex items-center gap-3">
       <h2 className="label shrink-0 text-ink">{label}</h2>
       {hint ? <span className="label hidden shrink-0 text-muted sm:inline">{hint}</span> : null}
       <span aria-hidden="true" className="h-px flex-1 bg-hair" />
-      <SkeletonFigure pose={NEUTRAL_POSE} className="h-6 w-6 shrink-0 text-accentink" pointRadius={2.4} />
-      <span aria-hidden="true" className="h-px w-6 bg-hair" />
     </div>
   );
 }

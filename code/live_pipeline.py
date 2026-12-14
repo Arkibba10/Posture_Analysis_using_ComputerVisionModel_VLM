@@ -73,6 +73,7 @@ import argparse
 import collections
 import csv
 import json
+import math
 import os
 import queue
 import re
@@ -180,20 +181,25 @@ CONTRIB_SHARE = 0.20
 MAX_REASONS = 3
 
 LOCAL_PROMPT = (
-    "You are a fitness coach reviewing one repetition. The image shows the "
-    "athlete at the peak of the repetition with the detected skeleton drawn "
-    "on top; the face may be hidden for privacy. A measurement system has "
-    "ALREADY analysed this repetition and compared it with correct-form "
-    "repetitions:\n\n{context}\n\n"
-    "Write two sentences.\n"
-    "First, write one sentence about the MEASUREMENTS ONLY. If any metric is "
-    "listed as outside the reference, name it and give one correction. If "
-    "none are, say the form matched correct technique.\n"
-    "Then, write one sentence about what you can SEE in the image: body "
-    "alignment, posture, or setup relative to the equipment.\n\n"
+    "You are a precise strength coach talking directly to the "
+    "athlete. The image shows the athlete at the peak of the repetition with "
+    "the detected skeleton drawn on top; the face may be hidden for privacy. "
+    "A measurement system has ALREADY analysed this repetition and compared "
+    "it with correct-form repetitions:\n\n{context}\n\n"
+    "Write two sentences, speaking to the athlete as 'you'.\n"
+    "First, read the final line of the measurements, 'Metrics outside the "
+    "reference range'. If it says 'none', your first sentence MUST say the "
+    "form matched correct technique, and you must NOT ask for a correction. "
+    "If it names metrics, name the most important one and give one specific, "
+    "kind correction using 'please'.\n"
+    "Then, only if there is a correction, write one specific visual cue about "
+    "the flagged area using what you can SEE in the image: body alignment, "
+    "posture, or setup relative to the equipment. If the form matched, say "
+    "what looked solid instead. Do not praise effort or add encouragement.\n\n"
     "Rules: never state a number. Never judge a metric yourself; only repeat "
     "the verdict given above. Do not describe fingers, palms, grip width or "
-    "feet. Do not contradict yourself. Speak directly to the athlete."
+    "feet. Do not contradict yourself. Always address the athlete as 'you', "
+    "never as 'the athlete', 'the user' or in the third person."
 )
 
 
@@ -230,10 +236,13 @@ class FormDetector:
               cache: Path, rebuild: bool = False) -> "FormDetector":
         import joblib
 
+        want_front = tc.frontality_bounds(exercise, GATE_FRONT)
         if cache.exists() and not rebuild:
             det = cls(joblib.load(cache))
+            have_front = tuple(det.p.get("gate_frontality") or ())
             if det.p.get("exercise") == exercise and \
-                    abs(det.p.get("target_fpr", -1) - target_fpr) < 1e-9:
+                    abs(det.p.get("target_fpr", -1) - target_fpr) < 1e-9 and \
+                    have_front == tuple(want_front):
                 print(f"[detector] loaded {cache.name}: "
                       f"{det.p['n_reps']} reps from {det.p['n_videos']} videos")
                 return det
@@ -254,10 +263,14 @@ class FormDetector:
             raise SystemExit(f"No correct-form metrics for '{exercise}' under "
                              f"{good_root / 'work' / 'metrics'}. Run stage 1 "
                              "and stage 2 on the good videos first.")
-        reps, gates = apply_gates(reps, GATE_MIN_CONF, *GATE_FRONT)
-        if len(reps) < 20:
+        min_front, max_front = tc.frontality_bounds(exercise, GATE_FRONT)
+        reps, gates = apply_gates(reps, GATE_MIN_CONF, min_front, max_front)
+        # Bench press has 19 usable correct-form reps after gating. The review
+        # owners chose to allow that smaller reference rather than refuse the
+        # movement, so the floor is 19 rather than 20.
+        if len(reps) < 19:
             raise SystemExit(f"Only {len(reps)} usable correct-form reps for "
-                             f"'{exercise}'. At least 20 are needed.")
+                             f"'{exercise}'. At least 19 are needed.")
 
         X = reps[FEATURES].to_numpy(float)
         scaler = StandardScaler().fit(X)
@@ -279,6 +292,7 @@ class FormDetector:
             "target_fpr": target_fpr,
             "n_reps": int(len(reps)),
             "n_videos": int(reps["video_id"].nunique()),
+            "gate_frontality": [min_front, max_front],
             "gate_reasons": {k: v for k, v in gates.items()},
             "built_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         }
@@ -314,13 +328,18 @@ class FormDetector:
                 "flagged": bool(flagged), "reasons": reasons}
 
 
-def gate_reason(m: Dict, features: List[str]) -> Optional[Tuple[str, str]]:
+def gate_reason(m: Dict, features: List[str],
+                exercise: Optional[str] = None) -> Optional[Tuple[str, str]]:
     """Same quality gates as training. Returns (code, message for the athlete)."""
     if float(m.get("mean_kp_conf", 1.0)) < GATE_MIN_CONF:
         return ("low_confidence",
                 "I couldn't see you clearly on that rep. Step back so your whole body is in frame.")
     fr = m.get("frontality")
-    if fr is not None and np.isfinite(fr) and not (GATE_FRONT[0] <= fr <= GATE_FRONT[1]):
+    min_front, max_front = tc.frontality_bounds(exercise, GATE_FRONT)
+    if fr is not None and np.isfinite(fr) and not (min_front <= fr <= max_front):
+        if min_front < GATE_FRONT[0]:
+            return ("viewpoint",
+                    "Step back so the camera sees your whole body from the side or at an angle.")
         return ("viewpoint",
                 "Turn to face the camera a little more so both shoulders are visible.")
     dur = float(m.get("duration_s", 1.0))
@@ -528,6 +547,32 @@ def draw_skeleton(img, kp_row, color=(0, 220, 255), joint=(255, 90, 90), thick=2
     return img
 
 
+def normalize_pose(kp_row: Optional[List[float]]):
+    """Hip-centred, torso-length units.
+
+    The same transform is applied to the validated reference poses, so a live
+    repetition and its reference can be drawn in one shared frame no matter
+    where the athlete stood in the camera.
+    """
+    if kp_row is None:
+        return None
+    raw = {}
+    for k in range(17):
+        raw[k] = (float(kp_row[1 + 3 * k]), float(kp_row[2 + 3 * k]),
+                  float(kp_row[3 + 3 * k]))
+    if min(raw[5][2], raw[6][2], raw[11][2], raw[12][2]) < 0.3:
+        return None
+    hipx = (raw[11][0] + raw[12][0]) / 2.0
+    hipy = (raw[11][1] + raw[12][1]) / 2.0
+    shx = (raw[5][0] + raw[6][0]) / 2.0
+    shy = (raw[5][1] + raw[6][1]) / 2.0
+    torso = ((hipx - shx) ** 2 + (hipy - shy) ** 2) ** 0.5
+    if torso < 10:
+        return None
+    return [[round((x - hipx) / torso, 4), round((y - hipy) / torso, 4), round(c, 4)]
+            for (x, y, c) in (raw[k] for k in range(17))]
+
+
 def mask_face(img, kp_row):
     """Pixelate the head region found from the nose, eyes and ears."""
     import cv2
@@ -614,20 +659,126 @@ def build_context(exercise: str, rep_no: int, m: Dict, verdict: Dict,
     return "\n".join(lines)
 
 
-def rule_feedback(verdict: Dict) -> str:
-    """Deterministic feedback from the detector's own reasons. Cannot be wrong."""
+def rule_feedback(verdict: Dict, rep_no: Optional[int] = None) -> str:
+    """Deterministic, kind, second-person feedback from the detector's reasons.
+
+    The rep is corrected, not congratulated. Praise appears only when the
+    detector found nothing outside the reference band, because that is the one
+    case the measurement actually supports it.
+    """
     if not verdict["flagged"]:
-        return "Good rep. Your form matched correct-form repetitions. Keep the same control."
+        return (
+            "Your form matched correct technique on this rep. Keep the same "
+            "control on the next one."
+        )
     rs = verdict["reasons"]
     if not rs:
-        return ("That rep differed from correct-form repetitions. "
-                "Slow down and focus on a controlled, full movement.")
+        return (
+            "This rep moved differently from the correct ones. On the next "
+            "rep, please slow down and use a smooth, full movement."
+        )
     said = [DESCRIBE.get((r["feature"], r["direction"]),
                          f"your {r['feature']} was unusual") for r in rs]
     what = said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
     tip = ADVICE.get((rs[0]["feature"], rs[0]["direction"]),
                      "focus on a controlled, full movement")
-    return f"On that rep, {what}. Next rep, {tip}."
+    return f"On that rep, {what}. Next rep, please {tip}."
+
+
+# Third-person phrasings a language model may slip into. Each is rewritten to
+# direct second-person coaching so the athlete is always spoken *to*.
+_THIRD_PERSON = (
+    # Verb agreement first, so "The athlete is" becomes "You are", not "You is".
+    (r"\bThe athlete is\b", "You are"),
+    (r"\bthe athlete is\b", "you are"),
+    (r"\bThe athlete was\b", "You were"),
+    (r"\bthe athlete was\b", "you were"),
+    (r"\bThe athlete has\b", "You have"),
+    (r"\bthe athlete has\b", "you have"),
+    (r"\bThe lifter is\b", "You are"),
+    (r"\bthe lifter is\b", "you are"),
+    (r"\bThe lifter was\b", "You were"),
+    (r"\bthe lifter was\b", "you were"),
+    (r"\bThe lifter has\b", "You have"),
+    (r"\bthe lifter has\b", "you have"),
+    (r"\bThe user is\b", "You are"),
+    (r"\bthe user is\b", "you are"),
+    (r"\bThe user was\b", "You were"),
+    (r"\bthe user was\b", "you were"),
+    (r"\bThe user has\b", "You have"),
+    (r"\bthe user has\b", "you have"),
+    (r"\bThey are\b", "You are"),
+    (r"\bthey are\b", "you are"),
+    (r"\bThey're\b", "You're"),
+    (r"\bthey're\b", "you're"),
+    (r"\bHe is\b", "You are"),
+    (r"\bhe is\b", "you are"),
+    (r"\bShe is\b", "You are"),
+    (r"\bshe is\b", "you are"),
+    (r"\bThe athlete's\b", "Your"),
+    (r"\bthe athlete's\b", "your"),
+    (r"\bThe athlete\b", "You"),
+    (r"\bthe athlete\b", "you"),
+    (r"\bThe lifter's\b", "Your"),
+    (r"\bthe lifter's\b", "your"),
+    (r"\bThe lifter\b", "You"),
+    (r"\bthe lifter\b", "you"),
+    (r"\bThe user's\b", "Your"),
+    (r"\bthe user's\b", "your"),
+    (r"\bThe user\b", "You"),
+    (r"\bthe user\b", "you"),
+    (r"\bTheir\b", "Your"),
+    (r"\btheir\b", "your"),
+    (r"\bThey\b", "You"),
+    (r"\bthey\b", "you"),
+)
+
+_MATCH_MARKERS = (
+    "matched", "correct technique", "no correction needed",
+    "nothing to correct", "within the reference on every",
+)
+_CORRECTION_MARKERS = (
+    "please", "try to", "focus on", "adjust", "avoid", "keep your",
+    "brace", "lower your", "raise your", "slow down", "control your",
+)
+
+
+def feedback_matches_kind(text: str, kind: str) -> bool:
+    """Whether model text agrees with the detector's verdict.
+
+    The model is allowed to coach, not to overrule the measurement. A matched
+    rep must say the form matched; a flagged rep must contain a correction.
+    When it disagrees, the caller falls back to the deterministic text.
+    """
+    lowered = text.lower()
+    if kind == "good":
+        return (
+            any(marker in lowered for marker in _MATCH_MARKERS)
+            and not any(marker in lowered for marker in _CORRECTION_MARKERS)
+        )
+    if kind == "flagged":
+        return (
+            any(marker in lowered for marker in _CORRECTION_MARKERS)
+            and "matched correct technique" not in lowered
+        )
+    return True
+
+
+def warm_feedback(text: str) -> str:
+    """Post-process model text so it speaks directly to the athlete.
+
+    The validator already removed numbers and contradictions. This only fixes
+    the *voice*; it never adds praise, so a corrective reply stays corrective.
+    """
+    if not text:
+        return text
+    out = text
+    for pattern, replacement in _THIRD_PERSON:
+        out = re.sub(pattern, replacement, out)
+    lowered = out.lower()
+    if "you" not in lowered and "your" not in lowered:
+        out = "For your next rep: " + out
+    return re.sub(r"\s+", " ", out).strip()
 
 
 # --------------------------------------------------------------------------
@@ -643,6 +794,7 @@ class CoachJob:
     context: str
     prompt: str
     fallback: str
+    kind: str = "flagged"   # good | flagged, so the result never guesses from text
 
 
 class Coach(threading.Thread):
@@ -845,6 +997,7 @@ class LivePipeline:
         self.pose_ms: List[float] = []
         self.delays: Dict[str, List[float]] = collections.defaultdict(list)
         self.vlm_seconds: List[float] = []
+        self.rep_poses: Dict[int, Dict] = {}
         self.coach: Optional[Coach] = None
         if ask_fn is not None:
             self.coach = Coach(ask_fn, self._on_coach, self._on_skip)
@@ -867,8 +1020,16 @@ class LivePipeline:
         self.delays["vlm"].append(delay)
         if "vlm_seconds" in res:
             self.vlm_seconds.append(res["vlm_seconds"])
-        kind = "good" if job.fallback.startswith("Good rep") else "flagged"
-        self._emit(Feedback(job.rep_no, res["feedback"], kind, src),
+        text = res["feedback"]
+        source = src
+        if src == "model":
+            # Fix the voice even if the model slipped into third person.
+            text = warm_feedback(text)
+            # And do not let it invent a correction the detector did not find.
+            if not feedback_matches_kind(text, job.kind):
+                text = job.fallback
+                source = "rules"
+        self._emit(Feedback(job.rep_no, text, job.kind, source),
                    {"delay_s": round(delay, 2), "vlm_seconds": res.get("vlm_seconds"),
                     "attempts": res.get("n_attempts"),
                     "attempt_log": res.get("attempts"),
@@ -876,8 +1037,7 @@ class LivePipeline:
 
     def _on_skip(self, job: CoachJob) -> None:
         self.stats["coach_skipped"] += 1
-        kind = "good" if job.fallback.startswith("Good rep") else "flagged"
-        self._emit(Feedback(job.rep_no, job.fallback, kind, "skipped"),
+        self._emit(Feedback(job.rep_no, job.fallback, job.kind, "skipped"),
                    {"delay_s": round(time.time() - job.t_rep_end, 2),
                     "note": "coach busy with an earlier rep; rule-based feedback used"})
 
@@ -892,7 +1052,8 @@ class LivePipeline:
                     + ["mean_kp_conf", "frontality"]})
         self.stats["reps"] += 1
 
-        gate = gate_reason(m, self.detector.features)
+        gate = gate_reason(m, self.detector.features,
+                           self.detector.p.get("exercise"))
         if gate:
             self.stats["unscored"] += 1
             row.update({"gate": gate[0], "trigger": "none"})
@@ -903,7 +1064,7 @@ class LivePipeline:
 
         verdict = self.detector.score(m)
         self.stats["flagged" if verdict["flagged"] else "good"] += 1
-        fallback = rule_feedback(verdict)
+        fallback = rule_feedback(verdict, rep.rep_no)
         to_vlm = self.coach is not None and (
             verdict["flagged"] or self.vlm_on == "every-rep")
         row.update({"gate": "", "score": verdict["score"],
@@ -913,6 +1074,13 @@ class LivePipeline:
                                          for r in verdict["reasons"]),
                     "trigger": "vlm" if to_vlm else "rules"})
         self.log.rep(row)
+
+        # Keep the peak pose even when the language model is not called, so the
+        # result page can draw this rep beside its validated reference.
+        img, kp = self.ring.get(rep.abs_peak)
+        pose = normalize_pose(kp)
+        if pose is not None:
+            self.rep_poses[rep.rep_no] = {"side": m.get("side"), "points": pose}
 
         kind = "flagged" if verdict["flagged"] else "good"
         if not to_vlm:
@@ -935,7 +1103,8 @@ class LivePipeline:
         prompt = self.prompt_template.format(context=context)
         with self.lock:  # show something at once while the model thinks
             self.latest = Feedback(rep.rep_no, fallback, kind, "pending")
-        self.coach.submit(CoachJob(rep.rep_no, rep.wall_end, path, context, prompt, fallback))
+        self.coach.submit(CoachJob(rep.rep_no, rep.wall_end, path, context,
+                                   prompt, fallback, kind))
 
     # -- the frame loop body -------------------------------------------------
 
@@ -958,6 +1127,14 @@ class LivePipeline:
             while not self.coach.idle() and time.time() < deadline:
                 time.sleep(0.2)
             self.coach.stop()
+
+    def write_poses(self) -> None:
+        """Save the normalised peak pose of each rep for the result page."""
+        if not self.rep_poses:
+            return
+        payload = {"exercise": self.exercise,
+                   "reps": {str(k): v for k, v in sorted(self.rep_poses.items())}}
+        (self.log.dir / "poses.json").write_text(json.dumps(payload, indent=1))
 
     def summary(self, wall_s: float, source: str) -> Dict:
         # The first frames include GPU initialisation and model warm-up, which
@@ -996,9 +1173,15 @@ class LivePipeline:
 
     # -- on-screen overlay ---------------------------------------------------
 
-    def annotate(self, frame, fps_now: float, paused: bool = False):
+    def annotate(self, frame, fps_now: float, paused: bool = False,
+                 protect_face: bool = False):
         import cv2
         img = frame.copy()
+        # The recorded preview is watched by a person, not just the model, so it
+        # gets the same privacy treatment: pixelate the head before the skeleton
+        # is drawn so the joints stay legible on top of the masked area.
+        if protect_face and self.privacy == "masked":
+            img = mask_face(img, self.last_kp)
         draw_skeleton(img, self.last_kp)
         h, w = img.shape[:2]
         s = max(0.7, w / 1280.0)
@@ -1207,7 +1390,7 @@ def main() -> None:
             last_t = now
 
             if not args.no_display or args.record:
-                vis = pipe.annotate(frame, fps_ema)
+                vis = pipe.annotate(frame, fps_ema, protect_face=args.record)
                 if args.record:
                     if writer is None:
                         h, w = vis.shape[:2]
@@ -1239,6 +1422,7 @@ def main() -> None:
         if not args.no_display:
             cv2.destroyAllWindows()
         summary = pipe.summary(time.time() - t_start, args.source)
+        pipe.write_poses()
         session.close(summary)
         c = summary["counts"]
         print(f"\nReps {c.get('reps', 0)}: {c.get('good', 0)} good, "

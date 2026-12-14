@@ -67,3 +67,15 @@ __pycache__/
 *.zip
 *.env
 .env
+
+# Local HTTPS certificates and private keys (never commit)
+/certs/
+*.pem
+
+# Returned rater forms and verdict tables are private study material.
+# The already-tracked key/sample sheets are historical; do not add more.
+/work/rating_round_validated/build_instructor_form.gs
+/work/rating_round_validated/instructor_form_items.csv
+/work/rating_round_validated/returned/
+/work/eval_metrics/binary_verdict_analysis.md
+/work/eval_metrics/binary_verdict_items.csv

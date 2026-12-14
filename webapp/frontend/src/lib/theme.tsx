@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-export type ThemeMode = 'system' | 'dark' | 'light';
-export type ResolvedTheme = 'dark' | 'light';
+export type ThemeMode = 'dark' | 'light';
+export type ResolvedTheme = ThemeMode;
 
 const STORAGE_KEY = 'forma.theme';
 
@@ -14,41 +14,26 @@ interface ThemeValue {
 const ThemeContext = createContext<ThemeValue | null>(null);
 
 const NEXT: Record<ThemeMode, ThemeMode> = {
-  system: 'dark',
   dark: 'light',
-  light: 'system',
+  light: 'dark',
 };
 
 function readStored(): ThemeMode {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === 'system' || raw === 'dark' || raw === 'light') return raw;
+    if (raw === 'dark' || raw === 'light') return raw;
   } catch {
-    /* storage unavailable — fall back to system */
+    /* storage unavailable — fall back to dark */
   }
-  return 'system';
-}
-
-function systemPrefersDark(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(() => readStored());
-  const [systemDark, setSystemDark] = useState<boolean>(() => systemPrefersDark());
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  const resolved: ResolvedTheme = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode;
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', resolved);
-  }, [resolved]);
+    document.documentElement.setAttribute('data-theme', mode);
+  }, [mode]);
 
   useEffect(() => {
     try {
@@ -60,7 +45,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const cycle = useCallback(() => setMode((m) => NEXT[m]), []);
 
-  const value = useMemo<ThemeValue>(() => ({ mode, resolved, cycle }), [mode, resolved, cycle]);
+  const value = useMemo<ThemeValue>(() => ({ mode, resolved: mode, cycle }), [mode, cycle]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

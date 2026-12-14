@@ -1,0 +1,179 @@
+{
+  "generated_at": "2026-12-07T20:24:47.188464+00:00",
+  "rating_dir": "E:\\G12\\G12\\work\\rating_round_validated",
+  "items": [
+    {
+      "item_id": "R01",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R01_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R02",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R02_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R03",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R03_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R04",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R04_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R05",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R05_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R06",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R06_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R07",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R07_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R08",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R08_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R09",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R09_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R10",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R10_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R11",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R11_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R12",
+      "exercise": "barbell biceps curl",
+      "set": "good_heldout",
+      "clip": "R12_clip.mp4",
+      "verdict": "fail",
+      "reasons": [
+        "good-heldout item resolves inside the incorrect folder; the clip is not the scored source"
+      ]
+    },
+    {
+      "item_id": "R13",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R13_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R14",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R14_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R15",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R15_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R16",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R16_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R17",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R17_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R18",
+      "exercise": "barbell biceps curl",
+      "set": "bad_fault",
+      "clip": "R18_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R19",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R19_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R20",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R20_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    },
+    {
+      "item_id": "R21",
+      "exercise": "lat pulldown",
+      "set": "bad_fault",
+      "clip": "R21_clip.mp4",
+      "verdict": "pass",
+      "reasons": []
+    }
+  ],
+  "failed": [
+    "R12"
+  ]
+}

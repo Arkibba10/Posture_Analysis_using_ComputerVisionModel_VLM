@@ -1,0 +1,6 @@
+Bad Figure Analysis
+========================================
+Video: lat_pulldown/1b55919d-3b18-4cf3-8571-c3e47c42788f at 10.0s
+Video dimensions: 3840x2026
+Pipeline coordinate space (from T1): original pixel space
+Likely cause: coordinate space OK but wrong person selected by pipeline

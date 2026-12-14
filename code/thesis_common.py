@@ -26,7 +26,7 @@ import time
 import traceback
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 # --------------------------------------------------------------------------
 # Paths
@@ -187,6 +187,37 @@ VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
 
 def slugify(text: str) -> str:
     return _SLUG_RE.sub("_", text.strip().lower()).strip("_")
+
+
+# --------------------------------------------------------------------------
+# Viewpoint gate
+# --------------------------------------------------------------------------
+# `frontality` is shoulder width over torso length. Near 1 is a frontal view,
+# near 0 a pure side view. The original uniform band 0.30-1.40 deleted side-on
+# footage.
+#
+# Widening it is not free: a single Mahalanobis model has to cover every
+# accepted view, so adding pure side views broadens the good distribution and
+# pushes the 5% threshold out past real faults. That is what happened to squat
+# and deadlift. Push-up is the exception: its old model was data-starved
+# (54% held-out false alarms) and the side views cut that to 7% with detection
+# unchanged. So the side view is accepted for push-up only; the widest test is
+# recorded as an ablation under work/eval_metrics/view_gate_ablation.md.
+#
+# This is the single source of truth: training, reference bands and the live
+# pipeline all read it, so a clip cannot pass one gate and fail another.
+FRONTALITY_DEFAULT = (0.30, 1.40)
+FRONTALITY_BOUNDS: Dict[str, Tuple[float, float]] = {
+    "push_up": (0.0, 1.40),
+}
+SAGITTAL_EXERCISES = tuple(FRONTALITY_BOUNDS)
+
+
+def frontality_bounds(exercise: Optional[str],
+                      default: Tuple[float, float] = FRONTALITY_DEFAULT,
+                      ) -> Tuple[float, float]:
+    """Allowed (min, max) frontality for one exercise."""
+    return FRONTALITY_BOUNDS.get(str(exercise or ""), default)
 
 
 def discover_videos(

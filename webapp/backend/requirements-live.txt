@@ -1,0 +1,23 @@
+# Live pose + rep counting requirements.
+#
+# The review app itself only needs requirements.txt. This file adds the vision
+# stack used by the live camera: YOLO pose estimation and the validated rep
+# tracker. It is meant for the machine that runs the pose service, normally the
+# GPU host. On any other machine, run the app without the live screen.
+#
+# Install PyTorch for your CUDA version FIRST, so the CUDA build is kept. For
+# example, on a CUDA 12.4 host:
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+# Then install the rest:
+#     pip install -r requirements-live.txt
+#
+# CPU-only works for a quick check but is several times slower.
+
+-r requirements.txt
+
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+joblib>=1.3
+opencv-python-headless>=4.9
+ultralytics>=8.3

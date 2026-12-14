@@ -28,6 +28,18 @@ export interface LiveRep {
   gate?: string;
 }
 
+export interface LiveCue {
+  id: string;
+  text: string;
+  tone: 'fix' | 'good' | 'info';
+}
+
+export interface LiveStance {
+  state: 'ok' | 'adjust' | 'unknown';
+  label: string;
+  metrics?: Record<string, number>;
+}
+
 export interface LiveFrame {
   type: 'frame';
   n: number;
@@ -42,7 +54,26 @@ export interface LiveFrame {
   fps: number;
   newReps: LiveRep[];
   lastRep: LiveRep | null;
+  cues: LiveCue[];
+  stance: LiveStance;
   error?: string;
+}
+
+export interface LiveReferenceView {
+  /** Hip-centred, torso-length units. A joint can be `null` when it was not
+   * visible in the validated observation, exactly as the result page handles it. */
+  points: Array<[number, number] | null>;
+  reps: number | null;
+}
+
+/**
+ * Validated correct-form pose sent with `ready`. It is the medoid of the
+ * validated good reps, the same observation the result page compares against;
+ * `null` means the movement has no validated reference and nothing is drawn.
+ */
+export interface LiveReference {
+  default: string;
+  views: Record<string, LiveReferenceView>;
 }
 
 export interface LiveReady {
@@ -54,6 +85,8 @@ export interface LiveReady {
   formScoring: boolean;
   formNote: string;
   privacy: string;
+  coaching: string;
+  reference?: LiveReference | null;
   maxFps: number;
 }
 

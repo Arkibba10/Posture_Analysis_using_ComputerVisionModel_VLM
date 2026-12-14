@@ -1,0 +1,4 @@
+exercise,model,threshold,train_fpr,heldout_good_fpr,bad_detection,control_flag_rate,n_train,n_heldout_good,n_bad,n_control,attributable_margin,auc_good_vs_bad,n_unlabeled
+squat,mahalanobis,27.8552,0.0519,0.0,0.0,,154,21,10,0,,0.4905,0
+squat,one_class_svm,0.0001,0.0519,0.14285714285714285,0.2,,154,21,10,0,,0.6095,0
+squat,isolation_forest,0.5613,0.0519,0.0,0.0,,154,21,10,0,,0.6048,0

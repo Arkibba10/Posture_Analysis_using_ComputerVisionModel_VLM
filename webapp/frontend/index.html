@@ -36,11 +36,8 @@
       (function () {
         try {
           var stored = localStorage.getItem('forma.theme');
-          var mode = stored === 'dark' || stored === 'light' || stored === 'system' ? stored : 'system';
-          var dark =
-            mode === 'dark' ||
-            (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+          var mode = stored === 'dark' || stored === 'light' ? stored : 'dark';
+          document.documentElement.setAttribute('data-theme', mode);
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'dark');
         }

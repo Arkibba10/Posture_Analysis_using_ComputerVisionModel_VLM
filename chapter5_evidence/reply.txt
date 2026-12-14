@@ -1,0 +1,1 @@
+Form model flagged this rep as faulty due to elbow position being too far from body during the concentric phase. The movement lacked controlled eccentric lowering.

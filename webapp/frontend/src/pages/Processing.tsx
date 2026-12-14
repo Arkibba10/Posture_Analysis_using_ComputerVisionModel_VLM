@@ -12,6 +12,7 @@ const STAGES: Array<{ id: string; label: string }> = [
   { id: 'pose', label: 'Pose estimation' },
   { id: 'score', label: 'Scoring reps' },
   { id: 'validate', label: 'Validating feedback' },
+  { id: 'preview', label: 'Rendering processed preview' },
   { id: 'done', label: 'Done' },
 ];
 

@@ -37,6 +37,15 @@ export interface ApiRep {
   feedback?: ApiFeedback | null;
   metrics: ApiMetric[];
   flagged?: boolean | null;
+  flaggedFeatures?: string[];
+  /** Side the pipeline analysed, e.g. 'left'. */
+  side?: string | null;
+  /** Normalised peak pose: 17 x [x, y, confidence], hip-centred torso units. */
+  keypoints?: number[][] | null;
+  /** Validated correct-form pose: 17 x [x, y] or null, same units as above. */
+  reference?: (number[] | null)[] | null;
+  /** Number of validated good reps the reference was drawn from. */
+  referenceReps?: number | null;
 }
 
 export interface ApiCounts {
@@ -84,6 +93,8 @@ export interface ApiJob {
   title: string;
   faceMask: boolean;
   session?: ApiSession | null;
+  clipUrl?: string | null;
+  processedUrl?: string | null;
   log: string[];
 }
 

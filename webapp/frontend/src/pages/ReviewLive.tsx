@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Camera, Square, Upload } from 'lucide-react';
-import { Caption, CropMarks, RegCross, Sticker } from '../components/Bits';
-import { PrototypeNote } from '../components/PrototypeNote';
+import { Caption, CropMarks, RegCross } from '../components/Bits';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { DistanceHint, FramingGuide, LevelIndicator } from '../components/CameraAids';
 import { Countdown } from '../components/Countdown';
 import { EDGES, POSES, type ExerciseId } from '../lib/poses';
-import { exerciseById, isSupported } from '../lib/exercises';
+import { EXERCISES, exerciseById, isSupported } from '../lib/exercises';
 import {
   LivePoseClient,
   LivePoseError,
+  type LiveCue,
   type LiveFrame,
   type LiveReady,
+  type LiveReference,
+  type LiveReferenceView,
   type LiveRep,
+  type LiveStance,
 } from '../lib/livePose';
 
 type Stage = 'setup' | 'countdown' | 'live';
@@ -33,6 +36,11 @@ interface LiveFailure {
   message: string;
 }
 
+// The overlay tone is decided from what the service reported for this frame:
+// a fix cue or a flagged rep is red, a clean stance is green, and anything the
+// service cannot judge stays neutral rather than pretending.
+type OverlayTone = 'good' | 'bad' | 'unknown';
+
 const EMPTY_STATS: LiveStats = {
   reps: 0,
   flagged: 0,
@@ -44,14 +52,15 @@ const EMPTY_STATS: LiveStats = {
 
 const CHOSEN_KEY = 'forma.exercise';
 
-function readExercise(): ExerciseId {
+function readExercise(): ExerciseId | null {
   try {
     const raw = localStorage.getItem(CHOSEN_KEY);
     if (raw && isSupported(raw)) return raw;
   } catch {
-    /* storage unavailable — fall back to the default */
+    /* storage unavailable — ask the athlete to pick */
   }
-  return 'lat_pulldown';
+  // No hardcoded movement: the supported list is the single source of truth.
+  return EXERCISES[0]?.id ?? null;
 }
 
 function verdictTone(verdict: LiveRep['verdict']): string {
@@ -67,6 +76,79 @@ function verdictLabel(verdict: LiveRep['verdict']): string {
   return 'COUNTED';
 }
 
+function sourceLabel(source: string): string {
+  if (source === 'rules') return 'RULE COACHING';
+  if (source === 'model') return 'MODEL COACHING';
+  if (source === 'gate') return 'NOT MEASURED';
+  if (source === 'counted') return 'COUNT ONLY';
+  return source.toUpperCase();
+}
+
+function cueDot(tone: LiveCue['tone']): string {
+  if (tone === 'fix') return 'bg-ink';
+  if (tone === 'good') return 'bg-accentink';
+  return 'bg-muted';
+}
+
+function chooseReferenceView(
+  reference: LiveReference,
+  side: string | null,
+): LiveReferenceView | null {
+  const named = side ? reference.views[side] : undefined;
+  return named ?? reference.views[reference.default] ?? null;
+}
+
+/** A standalone drawing of the validated reference, for the card under the feed. */
+function ReferenceFigure({ view, label }: { view: LiveReferenceView; label: string }) {
+  const points = view.points;
+  const present = points.filter((point): point is [number, number] => point !== null);
+  const maxAbs = Math.max(
+    0.45,
+    ...present.flatMap(([x, y]) => [Math.abs(x), Math.abs(y)]),
+  );
+  const scale = 44 / maxAbs;
+  const at = (point: [number, number]) =>
+    [50 + point[0] * scale, 50 + point[1] * scale] as const;
+
+  return (
+    <svg viewBox="0 0 100 100" className="h-24 w-24 shrink-0" role="img" aria-label={label}>
+      <g
+        stroke="rgb(250, 250, 245)"
+        strokeWidth="1.6"
+        strokeDasharray="2.6 1.8"
+        strokeLinecap="round"
+        opacity="0.85"
+      >
+        {EDGES.map(([a, b], index) => {
+          const start = points[a];
+          const end = points[b];
+          // A joint the validated observation did not see is not drawn, so a
+          // missing ankle or wrist leaves a gap rather than a line to nowhere.
+          if (!start || !end) return null;
+          const from = at(start);
+          const to = at(end);
+          return (
+            <line key={`r-${index}`} x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} />
+          );
+        })}
+      </g>
+      <g fill="rgb(250, 250, 245)" opacity="0.85">
+        {points.map((point, index) => {
+          if (!point) return null;
+          const [x, y] = at(point);
+          return <circle key={`rj-${index}`} cx={x} cy={y} r="1.5" />;
+        })}
+      </g>
+    </svg>
+  );
+}
+
+function stanceTone(stance: LiveStance | null): string {
+  if (!stance || stance.state === 'unknown') return 'border-hair bg-surface text-muted';
+  if (stance.state === 'adjust') return 'border-ink bg-surface text-ink';
+  return 'border-accentink bg-surface text-ink';
+}
+
 /**
  * Live camera: real frames are sent over a WebSocket to the pose service, which
  * returns YOLO keypoints and repetition updates. The browser draws only what the
@@ -78,7 +160,7 @@ function verdictLabel(verdict: LiveRep['verdict']): string {
  * invented verdict.
  */
 export default function ReviewLive() {
-  const [exercise, setExercise] = useState<ExerciseId>(() => readExercise());
+  const [exercise, setExercise] = useState<ExerciseId | null>(() => readExercise());
   const [stage, setStage] = useState<Stage>('setup');
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -89,14 +171,21 @@ export default function ReviewLive() {
   const [stats, setStats] = useState<LiveStats>(EMPTY_STATS);
   const [lastRep, setLastRep] = useState<LiveRep | null>(null);
   const [recent, setRecent] = useState<LiveRep[]>([]);
+  const [stance, setStance] = useState<LiveStance | null>(null);
+  const [cues, setCues] = useState<LiveCue[]>([]);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const clientRef = useRef<LivePoseClient | null>(null);
   const activeRef = useRef(false);
+  const toneRef = useRef<OverlayTone>('unknown');
+  const repToneRef = useRef<{ tone: OverlayTone; until: number } | null>(null);
+  const readyRef = useRef<LiveReady | null>(null);
+  const repSideRef = useRef<string | null>(null);
 
   const selected = exerciseById(exercise);
+  const pose = exercise ? POSES[exercise] : undefined;
 
   const drawOverlay = useCallback((frame: LiveFrame | null) => {
     const canvas = overlayRef.current;
@@ -123,7 +212,6 @@ export default function ReviewLive() {
     if (!frame || !video || !video.videoWidth || !video.videoHeight) return;
     const points = frame.keypoints;
     if (!points.length) return;
-
     // Match CSS object-fit: cover so the overlay lands on the picture, not the
     // letterbox. The video is cover-cropped in the preview.
     const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
@@ -138,15 +226,94 @@ export default function ReviewLive() {
     };
     const visible = (index: number) => Boolean(points[index]) && points[index][2] >= 0.3;
 
+    const tone = toneRef.current;
+    const palette =
+      tone === 'good'
+        ? {
+            outline: 'rgba(6, 30, 15, 0.7)',
+            line: 'rgba(34, 197, 94, 1)',
+            dot: 'rgba(134, 239, 172, 1)',
+            glow: 'rgba(34, 197, 94, 0.65)',
+          }
+        : tone === 'bad'
+          ? {
+              outline: 'rgba(40, 6, 6, 0.7)',
+              line: 'rgba(239, 68, 68, 1)',
+              dot: 'rgba(252, 165, 165, 1)',
+              glow: 'rgba(239, 68, 68, 0.7)',
+            }
+          : {
+              outline: 'rgba(8, 10, 10, 0.55)',
+              line: 'rgba(250, 250, 245, 0.95)',
+              dot: 'rgba(250, 250, 245, 0.95)',
+              glow: 'rgba(0, 0, 0, 0)',
+            };
+
+    // Validated correct-form reference: a dashed ghost aligned to the athlete's
+    // hip centre and scaled by their torso length. It is the same real medoid
+    // the result page compares against. A movement with no validated reference
+    // sends null, so nothing is drawn rather than an invented ideal.
+    const reference = readyRef.current?.reference;
+    if (reference) {
+      const view = chooseReferenceView(reference, repSideRef.current);
+      const midpointOf = (a: number, b: number, requireBoth = false) => {
+        const pa = visible(a) ? pointAt(a) : null;
+        const pb = visible(b) ? pointAt(b) : null;
+        if (pa && pb) return [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2] as const;
+        return requireBoth ? null : (pa ?? pb);
+      };
+      const shoulders = midpointOf(5, 6);
+      // The reference is centred on the hip midpoint, so both hips must be in
+      // view; one hip would shift the ghost sideways by half a pelvis.
+      const hips = midpointOf(11, 12, true);
+      if (view && shoulders && hips) {
+        const torso = Math.hypot(shoulders[0] - hips[0], shoulders[1] - hips[1]);
+        if (torso > 8) {
+          const project = (point: [number, number] | null) =>
+            point
+              ? ([hips[0] + point[0] * torso, hips[1] + point[1] * torso] as const)
+              : null;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(250, 250, 245, 0.8)';
+          ctx.fillStyle = 'rgba(250, 250, 245, 0.85)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          for (const [a, b] of EDGES) {
+            // Skip a bone whose reference joint was not visible; drawing it
+            // would invent a limb the validated observation did not contain.
+            const start = project(view.points[a]);
+            const end = project(view.points[b]);
+            if (!start || !end) continue;
+            ctx.moveTo(start[0], start[1]);
+            ctx.lineTo(end[0], end[1]);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (const point of view.points) {
+            const projected = project(point);
+            if (!projected) continue;
+            ctx.beginPath();
+            ctx.arc(projected[0], projected[1], 2.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
     for (const pass of [
-      { stroke: 'rgba(8, 10, 10, 0.55)', width: 5 },
-      { stroke: 'rgba(250, 250, 245, 0.95)', width: 1.8 },
+      { stroke: palette.outline, width: 5.5, blur: 0 },
+      { stroke: palette.line, width: 3, blur: tone === 'unknown' ? 0 : 10 },
     ]) {
+      ctx.save();
       ctx.strokeStyle = pass.stroke;
       ctx.lineWidth = pass.width;
+      ctx.shadowColor = palette.glow;
+      ctx.shadowBlur = pass.blur;
       ctx.beginPath();
       for (const [a, b] of EDGES) {
         if (!visible(a) || !visible(b)) continue;
@@ -156,24 +323,59 @@ export default function ReviewLive() {
         ctx.lineTo(end[0], end[1]);
       }
       ctx.stroke();
+      ctx.restore();
     }
 
     for (let index = 0; index < points.length; index += 1) {
       if (!visible(index)) continue;
       const [x, y] = pointAt(index);
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(250, 250, 245, 0.95)';
+      ctx.arc(x, y, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = palette.dot;
+      ctx.shadowColor = palette.glow;
+      ctx.shadowBlur = tone === 'unknown' ? 0 : 8;
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(8, 10, 10, 0.55)';
+      ctx.strokeStyle = palette.outline;
+      ctx.shadowBlur = 0;
       ctx.stroke();
+      ctx.restore();
     }
   }, []);
 
   const applyFrame = useCallback(
     (frame: LiveFrame) => {
+      const now = performance.now();
+      const hasFix = (frame.cues ?? []).some((cue) => cue.tone === 'fix');
+      const stanceState = frame.stance?.state ?? 'unknown';
+
+      let tone: OverlayTone = 'unknown';
+      if (frame.detected && stanceState !== 'unknown') {
+        tone = hasFix || stanceState === 'adjust' ? 'bad' : 'good';
+      }
+
+      // A rep verdict is the validated detector's opinion, so it outranks the
+      // per-frame stance for a short window. A flagged rep flashes red; a good
+      // rep confirms green. A not-scored rep is not called wrong.
+      if (frame.newReps.length > 0) {
+        const verdict = frame.newReps[frame.newReps.length - 1].verdict;
+        if (verdict === 'flagged') {
+          repToneRef.current = { tone: 'bad', until: now + 2500 };
+        } else if (verdict === 'good') {
+          repToneRef.current = { tone: 'good', until: now + 1500 };
+        }
+      }
+      const held = repToneRef.current;
+      if (held && held.until > now && frame.detected) {
+        if (held.tone === 'bad') tone = 'bad';
+        else if (tone !== 'bad') tone = 'good';
+      }
+      toneRef.current = tone;
+      const latestRep = frame.newReps[frame.newReps.length - 1] ?? frame.lastRep;
+      if (latestRep?.side) repSideRef.current = latestRep.side;
       drawOverlay(frame);
+
       setStats({
         reps: frame.reps,
         flagged: frame.flagged,
@@ -182,6 +384,8 @@ export default function ReviewLive() {
         poseMs: frame.poseMs,
         detected: frame.detected,
       });
+      setStance(frame.stance ?? null);
+      setCues(Array.isArray(frame.cues) ? frame.cues : []);
       if (frame.newReps.length > 0) {
         setLastRep(frame.newReps[frame.newReps.length - 1]);
         setRecent((previous) => [...frame.newReps, ...previous].slice(0, 4));
@@ -225,8 +429,12 @@ export default function ReviewLive() {
               activeRef.current = false;
               // Clear the last skeleton and readouts so a failed stream never
               // leaves stale numbers that look live.
+              toneRef.current = 'unknown';
+              repToneRef.current = null;
               drawOverlay(null);
               setStats(EMPTY_STATS);
+              setStance(null);
+              setCues([]);
               setFailure({
                 code: 'stream_failed',
                 message:
@@ -252,21 +460,29 @@ export default function ReviewLive() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
+    toneRef.current = 'unknown';
+    repToneRef.current = null;
     drawOverlay(null);
     setStream(null);
     setStage('setup');
     setPhase('idle');
     setReady(null);
+    readyRef.current = null;
+    repSideRef.current = null;
     setFailure(null);
     setStats(EMPTY_STATS);
     setLastRep(null);
     setRecent([]);
+    setStance(null);
+    setCues([]);
   }, [drawOverlay]);
 
   useEffect(() => () => {
     activeRef.current = false;
     clientRef.current?.close();
     streamRef.current?.getTracks().forEach((track) => track.stop());
+    toneRef.current = 'unknown';
+    repToneRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -274,6 +490,7 @@ export default function ReviewLive() {
   }, [stream, stage]);
 
   useEffect(() => {
+    if (!exercise) return;
     try {
       localStorage.setItem(CHOSEN_KEY, exercise);
     } catch {
@@ -282,21 +499,27 @@ export default function ReviewLive() {
   }, [exercise]);
 
   useEffect(() => {
-    if (stage !== 'live' || !stream) return;
+    if (stage !== 'live' || !stream || !exercise) return;
     const video = videoRef.current;
     if (!video) return;
 
     let cancelled = false;
     activeRef.current = true;
+    toneRef.current = 'unknown';
+    repToneRef.current = null;
     const client = new LivePoseClient();
     clientRef.current = client;
 
     setPhase('connecting');
     setFailure(null);
     setReady(null);
+    readyRef.current = null;
+    repSideRef.current = null;
     setStats(EMPTY_STATS);
     setLastRep(null);
     setRecent([]);
+    setStance(null);
+    setCues([]);
 
     void client
       .connect(exercise)
@@ -306,13 +529,18 @@ export default function ReviewLive() {
           return;
         }
         setReady(payload);
+        readyRef.current = payload;
         setPhase('live');
         void pump(client, video, payload.maxFps);
       })
       .catch((error: unknown) => {
         if (cancelled) return;
         activeRef.current = false;
+        toneRef.current = 'unknown';
+        repToneRef.current = null;
         drawOverlay(null);
+        setStance(null);
+        setCues([]);
         setPhase('error');
         setFailure({
           code: error instanceof LivePoseError ? error.code : 'connect_failed',
@@ -328,21 +556,40 @@ export default function ReviewLive() {
       activeRef.current = false;
       client.close();
       if (clientRef.current === client) clientRef.current = null;
+      toneRef.current = 'unknown';
+      repToneRef.current = null;
       drawOverlay(null);
     };
   }, [stage, stream, exercise, pump, drawOverlay]);
 
   const startCamera = async () => {
     setCameraError(null);
+    if (!exercise) {
+      setCameraError('Choose a movement first so the pose service knows what to measure.');
+      return;
+    }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       setCameraError('Camera access is not available in this browser session.');
       return;
     }
     try {
-      const media = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false,
-      });
+      // Selfie/front camera by default. `ideal` makes it a preference, so a
+      // desktop or a device without a front camera still gets a stream; the
+      // fallback below covers browsers that reject the constraint outright.
+      const media = await navigator.mediaDevices
+        .getUserMedia({
+          video: { facingMode: { ideal: 'user' } },
+          audio: false,
+        })
+        .catch(async (error: unknown) => {
+          if (
+            error instanceof DOMException &&
+            (error.name === 'OverconstrainedError' || error.name === 'NotFoundError')
+          ) {
+            return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+          throw error;
+        });
       streamRef.current = media;
       setStream(media);
       setStage('countdown');
@@ -358,6 +605,17 @@ export default function ReviewLive() {
 
   const serving = phase === 'live' && ready !== null;
   const formScoring = Boolean(ready?.formScoring);
+  // The single line shown over the camera is the first correction the service
+  // sent, so the athlete can read it without looking away from their stance.
+  const primaryCue =
+    cues.find((cue) => cue.tone === 'fix') ?? cues.find((cue) => cue.tone === 'good') ?? null;
+  const referenceSide = ready?.reference
+    ? lastRep?.side && ready.reference.views[lastRep.side]
+      ? lastRep.side
+      : ready.reference.default
+    : null;
+  const referenceView =
+    ready?.reference && referenceSide ? ready.reference.views[referenceSide] : null;
   const statusChip =
     phase === 'error'
       ? 'LIVE POSE UNAVAILABLE'
@@ -383,6 +641,17 @@ export default function ReviewLive() {
           className="pointer-events-none absolute inset-0 h-full w-full"
         />
         <CropMarks />
+        {serving && primaryCue ? (
+          <div className="pointer-events-none absolute inset-x-3 top-3">
+            <div className="flex items-start gap-2 rounded-ctl border border-hair bg-surface/95 px-3 py-2 shadow-sm">
+              <span
+                aria-hidden="true"
+                className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${cueDot(primaryCue.tone)}`}
+              />
+              <p className="text-[14px] leading-snug text-ink">{primaryCue.text}</p>
+            </div>
+          </div>
+        ) : null}
         {phase === 'connecting' ? (
           <div className="absolute inset-0 flex items-center justify-center bg-bg/55">
             <p className="label rounded-full border border-hair bg-surface px-3 py-2 text-ink">
@@ -419,6 +688,29 @@ export default function ReviewLive() {
             <span className="label rounded-full border border-hair px-2 py-1 text-muted">
               {stats.detected ? 'PERSON TRACKED' : 'NO PERSON IN FRAME'}
             </span>
+            <span className="label flex w-full items-center gap-2 border-t border-hair pt-2 text-muted">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#22c55e]" aria-hidden="true" />
+                GREEN · MATCHES
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#ef4444]" aria-hidden="true" />
+                RED · FIX THE CUE
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full border border-hair bg-[#fafaf5]" aria-hidden="true" />
+                WHITE · NOT SCORED YET
+              </span>
+              {ready?.reference ? (
+                <span className="inline-flex items-center gap-1">
+                  <span
+                    className="h-0 w-3 border-t-2 border-dashed border-[#fafaf5]/70"
+                    aria-hidden="true"
+                  />
+                  DASHED · CORRECT FORM
+                </span>
+              ) : null}
+            </span>
           </>
         ) : null}
       </div>
@@ -427,24 +719,21 @@ export default function ReviewLive() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-2">
         <Link
           to="/review"
-          className="inline-flex min-h-11 items-center gap-2 rounded-ctl border border-hair px-3 text-[14px] font-semibold text-ink transition-colors hover:border-accentink"
+          className="inline-flex min-h-10 w-fit items-center gap-2 rounded-ctl border border-hair px-3 text-[14px] font-semibold text-ink transition-colors hover:border-accentink"
         >
           <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-          Form Review
+          Form review
         </Link>
-        <Sticker tone="accent">LIVE CAPTURE</Sticker>
-        <Sticker tone="muted">SKELETON AND REP COUNT FROM THE POSE SERVICE</Sticker>
+        <h1 className="display mt-1 text-[clamp(2rem,7vw,3.2rem)]">Live camera</h1>
+        <p className="max-w-[58ch] text-[14px] leading-relaxed text-muted sm:text-[15px]">
+          Point the camera at the movement. Skeleton, stance cues and rep counts come from the pose
+          service on the GPU — nothing is drawn by the browser.
+        </p>
+        <p className="label text-muted">UP TO 12 FPS · FRAMES PROCESSED IN MEMORY</p>
       </div>
-
-      <header className="relative">
-        <h1 className="display text-[clamp(2.2rem,9vw,4.2rem)]">
-          Live <span className="outline-type">camera</span>
-        </h1>
-        <PrototypeNote className="mt-4" />
-      </header>
 
       {stage === 'setup' ? (
         <section className="grid grid-cols-1 gap-3 lg:grid-cols-12">
@@ -463,7 +752,7 @@ export default function ReviewLive() {
               <DistanceHint
                 distance={selected.distance}
                 view={selected.view}
-                pose={POSES[exercise]}
+                pose={pose}
               />
             ) : null}
 
@@ -481,6 +770,13 @@ export default function ReviewLive() {
               </ol>
             </div>
 
+            {selected?.experimental ? (
+              <div className="rounded-ctl border border-warn/40 px-3 py-2.5">
+                <p className="label text-warn">EXPERIMENTAL MOVEMENT</p>
+                <p className="mt-1 text-[13px] leading-snug text-muted">{selected.caveat}</p>
+              </div>
+            ) : null}
+
             <p className="mono text-[11px] leading-relaxed text-muted">
               LIVE FRAMES ARE SENT TO THIS APP&apos;S POSE SERVICE. THEY ARE PROCESSED IN MEMORY
               AND ARE NOT WRITTEN TO DISK IN THIS BUILD.
@@ -490,7 +786,7 @@ export default function ReviewLive() {
           <div className="flex flex-col gap-3 lg:col-span-5">
             <LevelIndicator />
             <FramingGuide
-              pose={POSES[exercise]}
+              pose={pose}
               view={selected?.view}
               distance={selected?.distance}
             />
@@ -515,10 +811,15 @@ export default function ReviewLive() {
               <button
                 type="button"
                 onClick={() => void startCamera()}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-ctl bg-accent px-5 text-[15px] font-bold text-onaccent transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+                disabled={!exercise}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-ctl bg-accent px-5 text-[15px] font-bold text-onaccent transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
               >
                 <Camera size={18} strokeWidth={1.75} aria-hidden="true" />
-                {cameraError ? 'Try the camera again' : 'Start camera'}
+                {!exercise
+                  ? 'Choose a movement first'
+                  : cameraError
+                    ? 'Try the camera again'
+                    : 'Start camera'}
               </button>
 
               <Link
@@ -540,7 +841,33 @@ export default function ReviewLive() {
 
       {stage === 'countdown' || stage === 'live' ? (
         <section className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-          <div className="flex flex-col gap-3 lg:col-span-5">{preview}</div>
+          <div className="flex flex-col gap-3 lg:col-span-5">
+            {preview}
+            {referenceView ? (
+              <div className="flex items-center gap-3 rounded-tile border border-hair bg-surface p-4">
+                <ReferenceFigure
+                  view={referenceView}
+                  label={`Validated correct-form reference for ${ready?.title ?? 'this movement'}`}
+                />
+                <div className="min-w-0">
+                  <p className="label text-ink">CORRECT FORM · VALIDATED REFERENCE</p>
+                  <p className="mt-1 text-[13px] leading-snug text-muted">
+                    {referenceView.reps
+                      ? `Medoid of ${referenceView.reps} validated good reps`
+                      : 'Medoid of validated good reps'}
+                    {referenceSide ? ` · ${referenceSide} side` : ''}
+                  </p>
+                  <p className="mono mt-1.5 text-[10px] leading-relaxed text-muted">
+                    THE DASHED GHOST ON THE VIDEO USES THIS POSE
+                  </p>
+                </div>
+              </div>
+            ) : ready ? (
+              <p className="label rounded-ctl border border-hair bg-raised px-3 py-2.5 text-muted">
+                NO VALIDATED CORRECT-FORM REFERENCE FOR THIS MOVEMENT
+              </p>
+            ) : null}
+          </div>
 
           <div className="flex flex-col gap-3 lg:col-span-7">
             {stage === 'countdown' ? (
@@ -608,6 +935,37 @@ export default function ReviewLive() {
                     </div>
                   </div>
 
+                  <div className="rounded-ctl border border-hair bg-raised px-3 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="label text-muted">LIVE COACHING</span>
+                      <span className={`label rounded-full border px-2 py-1 ${stanceTone(stance)}`}>
+                        {(stance?.label ?? 'Waiting for you').toUpperCase()}
+                      </span>
+                    </div>
+                    {cues.length ? (
+                      <ul className="mt-2 flex flex-col gap-1.5">
+                        {cues.map((cue) => (
+                          <li key={cue.id} className="flex items-start gap-2 text-[14px] leading-snug">
+                            <span
+                              aria-hidden="true"
+                              className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${cueDot(cue.tone)}`}
+                            />
+                            <span className={cue.tone === 'fix' ? 'text-ink' : 'text-muted'}>
+                              {cue.text}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-[13px] leading-snug text-muted">
+                        Step into the frame and the service will suggest adjustments here.
+                      </p>
+                    )}
+                    {ready?.coaching ? (
+                      <p className="mt-2 text-[11px] leading-relaxed text-muted">{ready.coaching}</p>
+                    ) : null}
+                  </div>
+
                   {phase === 'error' && failure ? (
                     <div role="alert" className="rounded-ctl border border-hair bg-raised px-3 py-3">
                       <p className="label text-ink">LIVE POSE UNAVAILABLE · {failure.code.toUpperCase()}</p>
@@ -640,7 +998,7 @@ export default function ReviewLive() {
                       <h2 className="display-mid text-xl">Rep feedback</h2>
                       <Caption className="mt-1.5">
                         {formScoring
-                          ? 'DETERMINISTIC RULES FROM THE VALIDATED ONE-CLASS DETECTOR'
+                          ? 'KIND, SECOND-PERSON COACHING FROM THE VALIDATED DETECTOR'
                           : 'PER-REP VERDICTS ARE OFF FOR THIS MOVEMENT'}
                       </Caption>
                     </div>
@@ -661,6 +1019,9 @@ export default function ReviewLive() {
                             {String(lastRep.side).toUpperCase()} SIDE
                           </span>
                         ) : null}
+                        <span className="label rounded-full border border-hair bg-surface px-2 py-1">
+                          {sourceLabel(lastRep.source)}
+                        </span>
                       </div>
                       <p className="mt-2 text-[14px] leading-relaxed text-ink">
                         {lastRep.text ||
@@ -703,6 +1064,7 @@ export default function ReviewLive() {
                     {[
                       'The preview is your live camera feed.',
                       'The skeleton and rep count are computed on the pose service from those frames.',
+                      'The dashed white skeleton is the validated correct-form reference, when one exists for the movement.',
                       'Form verdicts are deterministic rules from the validated one-class detector, when it is installed for the movement.',
                       'Frames are processed in memory and are not stored by this build.',
                       '2D pose only: grip, fingers, palms and foot placement cannot be judged.',

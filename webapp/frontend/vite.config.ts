@@ -15,6 +15,10 @@ export default defineConfig({
       '/api': {
         target: API_TARGET,
         changeOrigin: true,
+        // The live camera uses a WebSocket at /api/live/stream. Without `ws`
+        // the dev server would reject the upgrade and the live page would
+        // report the pose service as unavailable.
+        ws: true,
       },
     },
   },

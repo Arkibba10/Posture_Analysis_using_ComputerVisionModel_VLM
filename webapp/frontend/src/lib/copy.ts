@@ -13,7 +13,7 @@
  * phone, because the clip does.
  */
 export const PRIVACY_LINE =
-  'Uploaded to the review service for processing. Faces are masked by default in the frames sent to the vision model.';
+  'Uploaded to the review service for processing. Faces are masked by default in the frames sent to the vision model and in the processed preview.';
 
 /** The only three per-rep states. Pattern, icon and label carry the meaning. */
 export const STATUS_LABEL = {

@@ -247,6 +247,9 @@ def main() -> None:
     ap.add_argument("--min-conf", type=float, default=0.55)
     ap.add_argument("--min-frontality", type=float, default=0.30)
     ap.add_argument("--max-frontality", type=float, default=1.40)
+    ap.add_argument("--uniform-view-gate", action="store_true",
+                    help="apply one frontality band to every movement instead "
+                         "of the per-exercise defaults")
     args = ap.parse_args()
 
     tc.ensure_dirs()
@@ -256,8 +259,13 @@ def main() -> None:
         return
 
     for exercise, grp in all_reps.groupby("exercise"):
+        if args.uniform_view_gate:
+            min_front, max_front = args.min_frontality, args.max_frontality
+        else:
+            min_front, max_front = tc.frontality_bounds(
+                exercise, (args.min_frontality, args.max_frontality))
         gated = apply_quality_gates(
-            grp.copy(), args.min_conf, args.min_frontality, args.max_frontality
+            grp.copy(), args.min_conf, min_front, max_front
         )
         if len(gated) < 20:
             print(f"[skip] {exercise}: only {len(gated)} usable reps, need at least 20.")
