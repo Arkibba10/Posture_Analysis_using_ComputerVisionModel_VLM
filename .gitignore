@@ -43,7 +43,7 @@ __pycache__/
 /work/rating_round_validated/model_inputs/
 /work/rating_round_validated/cache/
 /work/form_model_sweep/
-# Superseded seven-exercise run; kept locally, not part of the nine-exercise repo
+# Canonical local model artifacts; regenerated from ignored caches, not part of the repo
 /work/form_model/
 # Derived keypoints/metrics for the expanded-video runs (reproducible, large)
 /good_all/

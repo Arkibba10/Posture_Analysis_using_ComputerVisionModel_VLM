@@ -1,0 +1,21 @@
+Add one extra slide after Section 09 Evaluation Results and refer to it again in Section 11 Conclusion and Future Work.
+
+- SLIDE TITLE: Strengthening the Last Three
+- SUBTITLE: Evidence first, not threshold tuning
+
+- Bench press: 0 labelled fault reps; detection is undefined.
+- Bench press: 1/16 held-good reps flagged; 0/10 controls flagged.
+- Hammer curl: 1 labelled fault; 0/1 detected.
+- Hammer curl: 5 unlabelled reps; 0 controls; 12/36 held-good reps flagged.
+- Shoulder press: 10/15 faults detected; 4/4 controls flagged; 9/16 held-good reps flagged.
+- Shoulder press: all 15 faults come from one video.
+- We removed warning badges, but kept every measured limitation in the evidence.
+- We added a read-only audit, a label guide and 10 timestamped review sheets.
+- No weights, thresholds, gate values, evaluation code or validator logic were changed.
+- Next: adjudicate labels, add faults and controls from at least 3 videos each, re-run Stage 1/2 unchanged, then re-evaluate.
+- Defense line: We strengthened the evidence path first, not the model.
+
+- VISUALISER: three-lane remediation flow — Label → Collect → Re-evaluate.
+- Use green for clean evidence, red for flagged/confounded evidence, grey for unknown.
+- Do not show percentages for these three exercises.
+- Do not show any warning badge.

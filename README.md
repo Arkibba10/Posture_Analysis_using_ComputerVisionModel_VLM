@@ -102,6 +102,24 @@ That duplicated source affects the already-small pull-up/push-up evaluation
 counts, so those two exercises are excluded from percentage claims until the
 clip is relabelled and reprocessed.
 
+## Weak-three strengthening
+
+- Bench press has 0 measurable fault reps; detection stays undefined until
+  faulty clips are labelled and scored.
+- Hammer curl has 1 fault rep, 5 unlabelled reps, 0 controls and 12/36 held-good
+  flags; the blank label and video-level flags must be resolved first.
+- Shoulder press has all 15 fault reps from one video and all 4 controls
+  flagged; control contamination and the `incomplete_extension` label must be
+  reviewed first.
+- `code/audit_last3.py` regenerates the read-only audit at
+  `work/eval_metrics/last3_audit.md`.
+- `work/eval_metrics/last3_label_guide.md` defines the human-adjudication
+  protocol.
+- `work/eval_metrics/last3_defense_brief.md` is the defense-ready summary and Q&A.
+- `work/eval_metrics/last3_slide_insert.txt` is the exact slide insert prompt.
+- No weights, thresholds, gate values, evaluation code or validator logic are
+  changed by this remediation pass.
+
 ## Non-expert baseline comparison
 
 `work/baseline_comparison/` compares the fitted Mahalanobis detector with
