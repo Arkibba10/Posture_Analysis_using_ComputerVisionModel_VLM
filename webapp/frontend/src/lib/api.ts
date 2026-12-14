@@ -247,8 +247,8 @@ function adminHeaders(): Record<string, string> {
 
 // Empty means "same origin", which is how the packaged app runs: FastAPI
 // serves the built files and owns /api. A hosted front end (for example on
-// Vercel) has no backend next to it, so set VITE_API_BASE_URL to the public
-// https origin of the review service at build time.
+// Vercel) can either set VITE_API_BASE_URL to the public https origin of the
+// review service, or proxy /api to that origin (see vercel.json).
 const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '')
   .trim()
   .replace(/\/+$/, '');
